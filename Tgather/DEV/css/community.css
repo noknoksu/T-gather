@@ -1,0 +1,71 @@
+/* ===== 커뮤니티 화면 + 가이드라인 팝업 ===== */
+.app-container { position: relative; }
+.hidden { display: none !important; }
+
+/* 커뮤니티 화면 */
+.community-screen { display: flex; flex-direction: column; height: 100%; background: #fff; }
+
+.community-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px; border-bottom: 1px solid #e2e8f0;
+}
+.community-logo { font-size: 20px; font-weight: 800; color: #7b52ff; margin: 0; }
+.community-header-actions { display: flex; align-items: center; gap: 8px; }
+
+.write-btn {
+  border: none; border-radius: 10px; padding: 8px 14px;
+  background: #7b52ff; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.write-btn:hover { background: #6a42ee; }
+.logout-btn {
+  border: 1px solid #e2e8f0; background: #fff; color: #64748b;
+  width: 34px; height: 34px; border-radius: 10px; cursor: pointer;
+}
+
+.community-main { padding: 24px 18px; }
+.community-main h2 { margin: 0 0 8px; font-size: 20px; color: #1e293b; }
+.community-main p { margin: 0; font-size: 14px; color: #64748b; }
+
+/* 가이드라인 팝업 */
+.guideline-overlay {
+  position: absolute; inset: 0; z-index: 200;
+  display: none; align-items: center; justify-content: center;
+  background: rgba(15, 23, 42, 0.55); padding: 16px;
+}
+.guideline-overlay.open { display: flex; }
+
+.guideline-modal {
+  position: relative; width: 100%; max-height: 92%; overflow-y: auto;
+  background: #fff; border-radius: 18px; padding: 24px 20px 20px; text-align: center;
+}
+.guideline-modal h2 { margin: 10px 0 8px; font-size: 18px; color: #1e293b; }
+.guideline-close-btn {
+  position: absolute; top: 10px; right: 12px;
+  background: none; border: none; font-size: 24px; color: #94a3b8; cursor: pointer;
+}
+
+.warning-icon {
+  width: 44px; height: 44px; margin: 0 auto; border-radius: 50%;
+  background: #fee2e2; color: #dc2626; font-size: 24px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.warning-text { font-size: 13px; color: #475569; margin: 0 0 14px; line-height: 1.5; }
+.warning-text strong { color: #dc2626; }
+
+.guideline-box, .penalty-box, .law-box {
+  text-align: left; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+  font-size: 12px; line-height: 1.55; color: #475569;
+}
+.guideline-box h3, .penalty-box h3, .law-box h3 { margin: 0 0 6px; font-size: 13px; }
+.guideline-box ul { margin: 0; padding-left: 18px; }
+.guideline-box { background: #fef2f2; } .guideline-box h3 { color: #b91c1c; }
+.penalty-box   { background: #fffbeb; } .penalty-box h3   { color: #b45309; }
+.law-box       { background: #f1f5f9; } .law-box h3       { color: #334155; }
+.penalty-box p, .law-box p { margin: 0; }
+
+.notice-text { font-size: 12px; color: #64748b; margin: 12px 0; }
+.confirm-btn {
+  width: 100%; border: none; border-radius: 12px; padding: 13px;
+  background: #7b52ff; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.confirm-btn:hover { background: #6a42ee; }
