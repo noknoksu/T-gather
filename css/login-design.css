@@ -1,0 +1,125 @@
+/* ==========================================
+   LOGIN DESIGN CSS
+   로그인 화면 디자인: 그라데이션 배경 / 이미지 로고 / 입력창 / 버튼
+   (login.css 뒤에 불러와서 예전 로그인 스타일을 덮어씀)
+========================================== */
+
+/* 화면: 왼쪽 위 연보라, 오른쪽 아래 연민트 배경 + 내용은 가운데 */
+
+.login-screen {
+    justify-content: center;
+    align-items: center;
+    padding: 24px 17%;
+    background:
+        radial-gradient(circle at 0% 0%, rgba(167, 139, 250, 0.25) 0%, rgba(167, 139, 250, 0) 62%),
+        radial-gradient(circle at 100% 100%, rgba(52, 211, 176, 0.2) 0%, rgba(52, 211, 176, 0) 68%),
+        #ffffff;
+}
+
+.login-screen .login-form {
+    width: 100%;
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+/* T-Gather 로고 (image/t_gather_text_logo.png) */
+
+.login-logo {
+    width: 82%;
+    margin: 0 auto 24px;
+}
+
+.login-logo img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* 이미지 파일이 없을 때만 보이는 대체 글자 */
+.login-logo-fallback {
+    display: none;
+    text-align: center;
+    font-size: 40px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, #7c6cf2, #3b8bff, #2cc9c9);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* 아이디 / 비밀번호 입력창 */
+
+.login-screen .input-field {
+    width: 100%;
+    height: 50px;
+    margin-bottom: 26px;
+    padding: 0 16px;
+    background: #ffffff;
+    border: 1px solid #d6d6d6;
+    border-radius: 8px;
+    font-size: 15px;
+    color: #222222;
+}
+
+.login-screen .input-field::placeholder {
+    color: #8a8a8a;
+}
+
+.login-screen .input-field:focus {
+    background: #ffffff;
+    border-color: #333333;
+}
+
+/* 버튼 */
+
+.login-btn {
+    width: 100%;
+    height: 48px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.15s ease;
+}
+
+.login-btn:active:not(:disabled) {
+    opacity: 0.85;
+}
+
+.login-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.login-btn-dark {
+    background: #2c2c2c;
+    color: #ffffff;
+}
+
+/* 회원가입: 그림자 있음 */
+.login-btn-shadow {
+    margin-top: 20px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* 카카오톡으로 시작하기 */
+.login-btn-kakao {
+    margin-top: 28px;
+    background: #fee500;
+    color: #000000;
+    border: 1px solid #d9d9d9;
+}
+
+/* 테스트용 DB 초기화 (카카오톡 버튼 아래) */
+.login-btn-reset {
+    margin-top: 28px;
+    background: #f04444;
+    color: #ffffff;
+}
