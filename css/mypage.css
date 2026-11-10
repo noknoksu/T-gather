@@ -1,0 +1,213 @@
+/* ==========================================
+   MYPAGE CSS
+   마이페이지: 프로필 / 내 활동 / 설정 / 고객지원 / 로그아웃
+   (common.css, home.css 뒤에 불러오세요. 하단 메뉴는 home.css 것을 씁니다.)
+========================================== */
+
+.mypage-screen {
+    --brand: #8960D9;
+    --brand-soft: #f1ebfc;
+
+    padding: 0;
+    overflow: hidden;
+    background: #f5f5f7;
+}
+
+/* ---------- 상단 로고 ---------- */
+
+.mypage-topbar {
+    flex-shrink: 0;
+    height: 52px;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    background: #ffffff;
+    border-bottom: 1px solid #e6e6e6;
+}
+
+.mypage-topbar .home-logo {
+    width: 96px;
+}
+
+/* ---------- 스크롤 영역 ---------- */
+
+.mypage-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.mypage-section {
+    margin-bottom: 8px;
+    padding: 4px 24px;
+    background: #ffffff;
+}
+
+/* ---------- 프로필 ---------- */
+
+.mypage-profile {
+    padding: 22px 24px 18px;
+}
+
+.profile-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.profile-avatar {
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--brand-soft);
+    border: 1px solid #d9c9f5;
+    border-radius: 50%;
+    color: var(--brand);
+}
+
+.profile-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.profile-name {
+    font-size: 18px;
+    font-weight: 800;
+    color: #111111;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.profile-sub {
+    margin-top: 2px;
+    font-size: 13px;
+    color: #777777;
+}
+
+.profile-edit-btn {
+    flex-shrink: 0;
+    height: 34px;
+    padding: 0 14px;
+    background: #ffffff;
+    border: 1px solid #cfcfd6;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #333333;
+    cursor: pointer;
+}
+
+.profile-badge {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 4px 10px;
+    background: #ffffff;
+    border: 1px solid #2e9e5b;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1e7b3a;
+}
+
+.profile-badge.is-pending {
+    border-color: #bdbdc4;
+    color: #777777;
+}
+
+.profile-badge[hidden] {
+    display: none;
+}
+
+/* ---------- 메뉴 목록 ---------- */
+
+.mypage-section-title {
+    padding: 16px 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #8a8a93;
+}
+
+.mypage-row {
+    width: 100%;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: none;
+    border: none;
+    border-top: 1px solid #f0f0f3;
+    font-size: 15px;
+    color: #222222;
+    text-align: left;
+    cursor: pointer;
+}
+
+.mypage-section-title + .mypage-row {
+    border-top: none;
+}
+
+.mypage-row-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #b0b0b8;
+    font-size: 13px;
+}
+
+.mypage-count {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--brand);
+}
+
+.mypage-count:empty {
+    display: none;
+}
+
+/* ---------- 하단: 버전 / 로그아웃 / 회원탈퇴 ---------- */
+
+.mypage-footer {
+    margin-bottom: 0;
+    padding: 16px 24px 28px;
+}
+
+.mypage-version {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    font-size: 12px;
+    color: #a0a0a8;
+}
+
+.mypage-logout-btn {
+    width: 100%;
+    height: 48px;
+    background: #ffffff;
+    border: 1px solid #cfcfd6;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #222222;
+    cursor: pointer;
+}
+
+.mypage-withdraw-btn {
+    display: block;
+    margin: 16px auto 0;
+    background: none;
+    border: none;
+    font-size: 13px;
+    color: #e5484d;
+    cursor: pointer;
+}
+
+/* ---------- 하단 메뉴: 선택된 "마이페이지" ---------- */
+
+.mypage-screen .nav-item.is-active {
+    color: var(--brand);
+}

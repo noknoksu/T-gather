@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>T-Gather - 채팅방</title>
+
+  <!-- FontAwesome 아이콘 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="../css/home.css">
+  <link rel="stylesheet" href="../css/chat.css">
+  <link rel="stylesheet" href="../css/chat-list.css">
+</head>
+<body>
+
+  <!-- 전체 앱 모바일 프레임 컨테이너 -->
+  <div class="app-container">
+
+    <!-- 채팅방 -->
+    <div class="screen chat-screen" id="chatScreen">
+
+      <div class="chat-topbar">
+        <div class="home-logo">
+          <img src="../image/t_gather_text_logo.png" alt="T-Gather">
+        </div>
+      </div>
+
+      <section class="chat-user-header">
+        <div class="chat-user-info">
+          <button type="button" class="chat-back-btn" id="chatBackBtn" aria-label="채팅 목록으로">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          </button>
+          <div class="chat-avatar" id="chatRoomAvatar">%%</div>
+          <div class="chat-user-details">
+            <div class="chat-user-name" id="chatRoomName">%%/20대/여</div>
+            <div class="chat-user-time" id="chatRoomTime">오늘 14:32</div>
+          </div>
+          <span class="chat-online">온라인</span>
+        </div>
+
+        <div class="chat-post-box">
+          <span class="chat-post-label">게시글</span>
+          <h4 class="chat-post-title" id="chatRoomPost">첨성대에서 황리단길까지 택시타실 분</h4>
+          <p class="chat-post-desc" id="chatRoomDesc"></p>
+        </div>
+      </section>
+
+      <main class="chat-messages" id="chatMessages">
+     
+      </main>
+
+      <div class="chat-input-area">
+        <input type="text" id="chatInput" placeholder="메시지를 입력해 주세요." autocomplete="off">
+        <button type="button" class="chat-send-btn" id="chatSendBtn">전송</button>
+      </div>
+
+      <!-- 하단 메뉴: 홈 화면과 같은 모양, 채팅이 선택된 상태 -->
+      <nav class="bottom-nav">
+        <button type="button" class="nav-item" data-href="home.html">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z"/></svg>
+          홈
+        </button>
+        <button type="button" class="nav-item">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          지도
+        </button>
+        <button type="button" class="nav-item is-active" data-href="chat-list.html">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 01-8.5 8.5 8.7 8.7 0 01-3.7-.8L3 21l1.9-5.4A8.4 8.4 0 1121 11.5z"/></svg>
+          채팅
+        </button>
+        <button type="button" class="nav-item" data-href="mypage.html">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>
+          마이페이지
+        </button>
+      </nav>
+
+    </div>
+
+    <!-- 토스트 알림 메시지 컴포넌트 -->
+    <div class="toast-msg" id="toastMsg">알림 메시지</div>
+
+  </div>
+
+ <script src="../script/common.js"></script>
+<script>requireLogin();</script>
+<script type="module" src="../script/chat-supabase.js"></script>
+</body>
+</html>

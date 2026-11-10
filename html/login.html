@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>T-Gather - 로그인</title>
+
+  <!-- FontAwesome 아이콘 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="../css/login.css">
+  <link rel="stylesheet" href="../css/login-design.css">
+  <link rel="stylesheet" href="../css/guideline.css">
+</head>
+<body>
+  
+
+  <!-- 전체 앱 모바일 프레임 컨테이너 -->
+  <div class="app-container">
+
+    <!-- 로그인 화면 -->
+    <div class="screen login-screen" id="loginScreen">
+      <form class="login-form" id="loginForm">
+        <div class="login-logo">
+          <img src="../image/t_gather_text_logo.png" alt="T-Gather" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <div class="login-logo-fallback">T-Gather</div>
+        </div>
+
+        <input type="text" id="loginId" class="input-field" placeholder="아이디" autocomplete="username" required>
+        <input type="password" id="loginPw" class="input-field" placeholder="비밀번호" autocomplete="current-password" required>
+
+        <button type="submit" class="login-btn login-btn-dark" id="loginSubmitBtn">로그인</button>
+        <button type="button" class="login-btn login-btn-dark login-btn-shadow" id="goToSignupBtn" onclick="location.href='signup.html'">회원가입</button>
+
+        <!-- TODO: 나중에 실제 카카오 로그인으로 교체 (지금은 회원가입 화면으로 이동) -->
+        <button type="button" class="login-btn login-btn-kakao" id="kakaoStartBtn" onclick="document.getElementById('goToSignupBtn').click()">카카오톡으로 시작하기</button> 
+      </form>
+    </div>
+
+    <!-- 커뮤니티 이용 안내 팝업 (로그인 직후, 홈 들어가기 전) -->
+    <div class="modal-overlay guideline-overlay" id="guidelineModal" aria-hidden="true">
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button class="close-btn" id="closeGuideline" aria-label="팝업 닫기">&times;</button>
+        <div class="warning-icon">!</div>
+        <h2 id="modalTitle">게시글 작성 전 필수 안내</h2>
+        <p class="warning-text">커뮤니티 가이드라인 위반 시 <strong>사전 경고 없이 즉시 제재</strong>될 수 있습니다.</p>
+        <div class="guideline-box"><h3>금지 행위</h3><ul>
+          <li>욕설, 모욕, 비방 및 괴롭힘</li><li>허위 사실 유포 및 명예훼손</li>
+          <li>개인정보 무단 공개 및 사생활 침해</li><li>불법 정보 게시, 사기 및 협박</li>
+          <li>기타 커뮤니티 운영 정책 위반 행위</li>
+        </ul></div>
+        <div class="penalty-box"><h3>위반 시 제재 조치</h3><p>위반 행위가 확인되면 게시글 삭제, 이용 제한, 계정 정지 또는 영구 이용 정지 등의 조치가 적용될 수 있습니다.</p></div>
+        <div class="law-box"><h3>법적 책임 안내</h3><p>게시물의 내용과 행위에 따라 관련 법령이 적용될 수 있으며, 사안에 따라 신고 또는 민·형사상 책임이 발생할 수 있습니다.</p></div>
+        <p class="notice-text">게시 전 안내사항을 확인하고 커뮤니티 규정을 준수해 주세요.</p>
+        <button class="confirm-btn" id="confirmGuideline">확인했습니다</button>
+      </section>
+    </div>
+
+    <!-- 토스트 알림 메시지 컴포넌트 -->
+    <div class="toast-msg" id="toastMsg">알림 메시지</div>
+
+  </div>
+
+  <!-- 자바스크립트 (common.js 가 제일 먼저) -->
+  <script src="../script/common.js"></script>
+  <script src="../script/form.js"></script>
+  <script src="../script/guideline.js"></script>
+  
+ <script type="module">
+  import { db } from '../Connect_DB.js';
+  window.db = db;
+  import { handleLogin } from '../script/login.js';
+  document.getElementById('loginForm').addEventListener('submit', handleLogin);
+</script>
+
+</body>
+</html>

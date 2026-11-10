@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>T-Gather - 홈</title>
+
+  <!-- FontAwesome 아이콘 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="../css/home.css">
+</head>
+<body>
+
+  <!-- 전체 앱 모바일 프레임 컨테이너 -->
+  <div class="app-container">
+
+    <!-- 홈 (게시판) -->
+    <div class="screen home-screen" id="homeScreen">
+
+      <header class="home-header">
+        <div class="home-location">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          <button type="button" class="location-btn">
+            경주
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+        <div class="home-logo">
+          <img src="../image/t_gather_text_logo.png" alt="T-Gather">
+        </div>
+      </header>
+
+      <nav class="home-tabs">
+        <button type="button" class="home-tab is-active" data-filter="all">전체</button>
+        <button type="button" class="home-tab" data-filter="taxi">택시</button>
+        <button type="button" class="home-tab" data-filter="info">정보공유</button>
+        <button type="button" class="home-tab" data-filter="mine">내 글</button>
+      </nav>
+
+      <main class="home-body">
+        <div class="list-bar">
+          <!-- 타이틀에 id 부여 -->
+          <span id="listTitle">전체 게시글</span>
+          <button type="button" class="sort-btn">
+            최신순
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+        </div>
+
+        <div class="post-list" id="postList">
+
+          <article class="post-card" data-category="taxi">
+            <span class="post-badge is-open">모집중 2/4</span>
+            <div class="post-time">시간 미정</div>
+            <h3 class="post-title">첨성대에서 황리단길까지 택시타실 분</h3>
+            <p class="post-desc">여성 2명입니다 황리단길까지 타실 분 채팅주세요 여성 우대</p>
+            <div class="post-foot">
+              <span>택시 · %%/20대/여 · 4분 전</span>
+              <span class="post-stats">
+                <span class="post-stat">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z"/></svg>
+                  8
+                </span>
+              </span>
+            </div>
+          </article>
+
+          <article class="post-card no-badge" data-category="info">
+            <h3 class="post-title">점메추</h3>
+            <p class="post-desc">첨성대 근처에서 웨이팅 없는 식당 추천해 주세요~</p>
+            <div class="post-foot">
+              <span>정보공유 · ^^/40대/여 · 32분 전</span>
+              <span class="post-stats">
+                <span class="post-stat">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z"/></svg>
+                  0
+                </span>
+                <span class="post-stat">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H8l-5 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                  2
+                </span>
+              </span>
+            </div>
+          </article>
+
+          <article class="post-card" data-category="taxi">
+            <span class="post-badge is-closed">모집완료 4/4</span>
+            <div class="post-time">13:00 출발</div>
+            <h3 class="post-title">불국사에서 첨성대</h3>
+            <p class="post-desc">여1 남1이고 성별 상관 없습니다</p>
+            <div class="post-foot">
+              <span>택시 · **/20대/여 · 2시간 전</span>
+              <span class="post-stats">
+                <span class="post-stat">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z"/></svg>
+                  5
+                </span>
+              </span>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- 걸러진 결과가 없을 때 -->
+        <div id="postEmpty" hidden style="padding: 60px 0; text-align: center; font-size: 14px; color: #9a9a9a;"></div>
+      </main>
+
+      <button type="button" class="fab" onclick="location.href='write.html'">+ 글쓰기</button>
+
+      <nav class="bottom-nav">
+        <button type="button" class="nav-item is-active" data-href="home.html">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z"/></svg>
+          홈
+        </button>
+        <button type="button" class="nav-item">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          지도
+        </button>
+        <button type="button" class="nav-item" data-href="chat-list.html">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 01-8.5 8.5 8.7 8.7 0 01-3.7-.8L3 21l1.9-5.4A8.4 8.4 0 1121 11.5z"/></svg>
+          채팅
+        </button>
+        <button type="button" class="nav-item" data-href="mypage.html">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>
+          마이페이지
+        </button>
+      </nav>
+
+    </div>
+
+    <!-- 토스트 알림 메시지 컴포넌트 -->
+    <div class="toast-msg" id="toastMsg">알림 메시지</div>
+
+  </div>
+
+  <!-- 자바스크립트 (common.js 가 제일 먼저) -->
+  <script src="../script/common.js"></script>
+  <script src="../script/home.js"></script>
+  <script>requireLogin();</script>
+</body>
+</html>
