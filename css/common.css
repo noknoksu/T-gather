@@ -385,3 +385,35 @@ button:disabled {
         max-height: 95%;
     }
 }
+
+/* 모바일 기기에서는 실제 표시 가능한 높이에 앱 화면을 맞춥니다.
+   PC 미리보기의 390px 프레임은 그대로 유지합니다. */
+@media (max-width: 480px) {
+    html, body { height: 100%; }
+    .app-container {
+        max-height: none;
+        height: 100vh;  /* 100dvh 미지원 브라우저 대체값 */
+        height: 100dvh;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+}
+
+/* 하단 메뉴 채팅 탭의 안 읽은 메시지 배지 */
+.bottom-nav .nav-item { position: relative; }
+.nav-badge {
+  position: absolute;
+  top: 6px;
+  left: calc(50% + 6px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #e03a3e;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}

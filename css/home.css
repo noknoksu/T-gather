@@ -10,41 +10,19 @@
     background: #f5f5f7;
 }
 
-/* ---------- 상단바: 지역 선택 + 로고 ---------- */
+/* ---------- 상단바: 로고(왼쪽) + 알림 ---------- */
 
 .home-header {
     flex-shrink: 0;
-    height: 58px;
+    height: 52px;
     padding: 0 24px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #f8f8fa;
-}
-
-.home-location {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #111111;
-}
-
-.location-btn {
-    height: 38px;
-    padding: 0 10px 0 14px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
     background: #ffffff;
-    border: 1px solid #d9d9d9;
-    border-radius: 8px;
-    font-size: 15px;
-    font-weight: 500;
-    color: #222222;
-    cursor: pointer;
 }
 
-/* T-Gather 로고 (image/t_gather_text_logo.png, 없으면 대체 글자) */
+/* 로고 공통 규칙 (채팅·마이페이지 등 다른 화면도 .home-logo 를 같이 씁니다. 지우지 마세요) */
 .home-logo {
     transform: translateX(22%);
     width: 160px;
@@ -56,14 +34,90 @@
     height: auto;
 }
 
-.home-header .home-logo {
-    transform: translateX(22%);
+/* 홈 상단바 로고: PNG 왼쪽 투명 여백만큼 당겨서 왼쪽 끝에 맞춤 */
+.home-header > .home-logo {
+    width: 160px !important;
+    margin: 0 !important;
+    transform: translateX(-22%) !important;
+    line-height: 0;
+}
+
+.home-header > .home-logo img {
+    display: block;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+}
+
+.home-bell {
+    width: 40px;
+    height: 40px;
+    margin-right: -6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: #222222;
+    cursor: pointer;
+}
+
+/* ---------- 검색창 ---------- */
+
+.home-search {
+    flex-shrink: 0;
+    padding: 0 24px 14px;
+    background: #ffffff;
+}
+
+.home-search-box {
+    height: 46px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f0f0f3;
+    border: 1.5px solid transparent;
+    border-radius: 12px;
+    color: #555555;
+    cursor: text;
+}
+
+.home-search-box:focus-within {
+    background: #ffffff;
+    border-color: #8960D9;
+}
+
+.home-search-box svg {
+    flex-shrink: 0;
+}
+
+.home-search-box input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    background: none;
+    border: none;
+    outline: none;
+    font-size: 15px;
+    font-family: inherit;
+    color: #111111;
+}
+
+.home-search-box input::placeholder {
+    color: #777777;
+}
+
+/* 브라우저 기본 검색창 지우기(x) 모양 제거 */
+.home-search-box input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
 }
 
 /* ---------- 탭 ---------- */
 
 .home-tabs {
     flex-shrink: 0;
+    border-top: 1px solid #e6e6ea;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     background: #ffffff;
@@ -275,3 +329,50 @@
     font-weight: 800;
     color: #111111;
 }
+
+:root {
+    --brand: #8960D9;
+}
+
+/* 선택된 탭: 글자 + 아래 줄 */
+.home-tab.is-active {
+    color: var(--brand);
+}
+
+.home-tab.is-active::after {
+    background: var(--brand);
+}
+
+/* 글쓰기 버튼 */
+.fab {
+    background: var(--brand);
+    box-shadow: 0 4px 10px rgba(137, 96, 217, 0.35);
+}
+
+/* 하단 메뉴에서 선택된 항목 (홈, 채팅 화면에도 같이 적용됨) */
+.nav-item.is-active {
+    color: var(--brand);
+}
+
+/* 모집중 배지: 연한 초록 바탕 */
+.post-badge.is-open {
+    background: #eaf7ee;
+    border-color: #b9e0c6;
+}
+
+/* 택시 게시글: 출발지와 도착지를 화살표로 간결하게 표시 */
+.post-route-meta { margin: 2px 0 6px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #555; word-break: keep-all; }
+.post-route-arrow { color: #8960D9; font-size: 18px; font-weight: 800; }
+.post-posting-info { margin: 0 0 12px; font-size: 12px; color: #777; }
+
+/* 검색 결과의 일치 키워드 강조 */
+.post-card .search-hit {
+    background: #fff1a8;
+    color: inherit;
+    border-radius: 3px;
+    padding: 0 2px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+}
+
+.post-badge.is-talking { background: #fff4e0; color: #b46a00; border-color: #f3d7a4; }

@@ -180,6 +180,62 @@
     cursor: pointer;
 }
 
+.write-search-btn {
+    flex-shrink: 0;
+    height: 44px;
+    padding: 0 12px;
+    background: #f0f0f0;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #222222;
+    cursor: pointer;
+}
+
+/* 카카오맵 키워드 검색 결과 리스트 */
+.write-search-results {
+    display: none;
+    list-style: none;
+    margin: 6px 0 8px;
+    padding: 0;
+    border: 1px solid #e6e6e6;
+    border-radius: 8px;
+    max-height: 180px;
+    overflow-y: auto;
+    background: #ffffff;
+}
+
+.write-search-results li {
+    padding: 8px 12px;
+    cursor: pointer;
+    border-bottom: 1px solid #f3f3f3;
+    font-size: 13px;
+}
+
+.write-search-results li:last-child {
+    border-bottom: none;
+}
+
+.write-search-results li:hover {
+    background: #f7f5fc;
+}
+
+.write-search-results li b {
+    display: block;
+    color: #292929;
+}
+
+.write-search-results li span {
+    color: #888888;
+    font-size: 12px;
+}
+
+.write-search-results li.none {
+    color: #999999;
+    cursor: default;
+}
+
 /* 모집 인원 / 출발 시간 나란히 */
 .write-split {
     display: grid;
@@ -256,4 +312,33 @@
 /* hidden 속성이 display 설정에 지지 않게 */
 .write-screen [hidden] {
     display: none !important;
+}
+
+:root {
+    --brand: #8960D9;
+    --brand-soft: #f1ebfc;
+}
+
+/* 선택된 카테고리(택시 / 정보공유): 연한 보라 바탕 + 보라 테두리와 글자 */
+.write-chip.is-active {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+    color: var(--brand);
+}
+
+/* 등록하기 버튼 */
+.write-submit {
+    background: var(--brand);
+}
+
+/* "시간 미정" 체크박스 */
+.write-check input {
+    accent-color: var(--brand);
+}
+
+/* 입력창을 눌렀을 때 테두리 */
+.write-input:focus,
+.write-select:focus,
+.write-textarea:focus {
+    border-color: var(--brand);
 }

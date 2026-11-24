@@ -2,37 +2,47 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>T-Gather - 홈</title>
 
-  <!-- FontAwesome 아이콘 -->
+  <!-- FontAwesome 아이콘 스타일 시트 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-  <!-- CSS -->
+  <!-- 공통 및 홈 화면 전용 CSS 스타일 시트 -->
   <link rel="stylesheet" href="../css/common.css">
   <link rel="stylesheet" href="../css/home.css">
+  <!-- 반응형 레이아웃: 기기별 크기·노치·키보드·가로 모드 보정 -->
+  <link rel="stylesheet" href="../css/responsive.css">
+  <!-- 컴백홈(cbhome) 로고 클릭 커서 및 스타일 적용 -->
+  <link rel="stylesheet" href="../css/cbhome.css">
 </head>
 <body>
 
-  <!-- 전체 앱 모바일 프레임 컨테이너 -->
+  <!-- 전체 모바일 앱 프레임 컨테이너 -->
   <div class="app-container">
 
-    <!-- 홈 (게시판) -->
+    <!-- 홈 (게시판 메인) 화면 영역 -->
     <div class="screen home-screen" id="homeScreen">
 
+      <!-- 상단 로고 및 알림 버튼 헤더 -->
       <header class="home-header">
-        <div class="home-location">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>
-          <button type="button" class="location-btn">
-            경주
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-          </button>
-        </div>
         <div class="home-logo">
           <img src="../image/t_gather_text_logo.png" alt="T-Gather">
         </div>
+        <button type="button" class="home-bell" id="homeBellBtn" aria-label="알림" onclick="showToast('알림 기능은 준비 중이에요.')">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+        </button>
       </header>
 
+      <!-- 검색 입력 영역 -->
+      <div class="home-search">
+        <label class="home-search-box">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input type="search" id="homeSearchInput" placeholder="근처에서 검색" autocomplete="off" enterkeyhint="search">
+        </label>
+      </div>
+
+      <!-- 카테고리 필터 탭 네비게이션 -->
       <nav class="home-tabs">
         <button type="button" class="home-tab is-active" data-filter="all">전체</button>
         <button type="button" class="home-tab" data-filter="taxi">택시</button>
@@ -40,9 +50,9 @@
         <button type="button" class="home-tab" data-filter="mine">내 글</button>
       </nav>
 
+      <!-- 메인 게시글 피드 영역 -->
       <main class="home-body">
         <div class="list-bar">
-          <!-- 타이틀에 id 부여 -->
           <span id="listTitle">전체 게시글</span>
           <button type="button" class="sort-btn">
             최신순
@@ -50,8 +60,10 @@
           </button>
         </div>
 
+        <!-- 게시글 카드 목록 컨테이너 (home.js를 통해 동적으로 렌더링 및 필터링됨) -->
         <div class="post-list" id="postList">
 
+          <!-- 예시 카드 1: 택시 모집 글 -->
           <article class="post-card" data-category="taxi">
             <span class="post-badge is-open">모집중 2/4</span>
             <div class="post-time">시간 미정</div>
@@ -68,6 +80,7 @@
             </div>
           </article>
 
+          <!-- 예시 카드 2: 정보공유 글 -->
           <article class="post-card no-badge" data-category="info">
             <h3 class="post-title">점메추</h3>
             <p class="post-desc">첨성대 근처에서 웨이팅 없는 식당 추천해 주세요~</p>
@@ -86,6 +99,7 @@
             </div>
           </article>
 
+          <!-- 예시 카드 3: 모집완료된 택시 글 -->
           <article class="post-card" data-category="taxi">
             <span class="post-badge is-closed">모집완료 4/4</span>
             <div class="post-time">13:00 출발</div>
@@ -104,18 +118,20 @@
 
         </div>
 
-        <!-- 걸러진 결과가 없을 때 -->
+        <!-- 조건에 맞는 게시글이 없을 때 노출되는 빈 상태 박스 -->
         <div id="postEmpty" hidden style="padding: 60px 0; text-align: center; font-size: 14px; color: #9a9a9a;"></div>
       </main>
 
+      <!-- 플로팅 글쓰기 버튼 (write.html로 이동) -->
       <button type="button" class="fab" onclick="location.href='write.html'">+ 글쓰기</button>
 
+      <!-- 하단 네비게이션 바 (공통 라우팅 메뉴, 홈 탭 활성화 상태) -->
       <nav class="bottom-nav">
         <button type="button" class="nav-item is-active" data-href="home.html">
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z"/></svg>
           홈
         </button>
-        <button type="button" class="nav-item">
+        <button type="button" class="nav-item" data-href="map.html">
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>
           지도
         </button>
@@ -136,9 +152,20 @@
 
   </div>
 
-  <!-- 자바스크립트 (common.js 가 제일 먼저) -->
+  <!-- 공통 자바스크립트 로드 -->
   <script src="../script/common.js"></script>
-  <script src="../script/home.js"></script>
-  <script>requireLogin();</script>
+  
+  <!-- 메인 홈 기능 및 Supabase 게시글 조회 로직 -->
+  <script type="module" src="../script/home.js"></script>
+  
+  <!-- 로그인 필수 접근 제어 실행 -->
+  <script>
+    if (typeof requireLogin === 'function') {
+      requireLogin();
+    }
+  </script>
+  <script type="module" src="/script/nav-badge.js"></script>
+  <!-- 컴백홈(cbhome) 로고 클릭 시 홈 복귀 및 상태 초기화 기능 -->
+  <script src="../script/cbhome.js"></script>
 </body>
 </html>

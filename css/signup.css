@@ -218,3 +218,75 @@
         radial-gradient(circle at 100% 100%, rgba(52, 211, 176, 0.2) 0%, rgba(52, 211, 176, 0) 68%),
         #ffffff;
 }
+
+/* 주민등록번호 뒷자리: 연한 "1" 예시 뒤에 검정 ●●●●●● 6개 (HTML 수정 없음)
+   - 그림으로만 그려서 입력·선택·전송이 안 됩니다.
+   - 숫자를 입력하면 입력한 글자가 작은 점으로 보여서 크기가 달라 보이므로,
+     글자는 숨기고 같은 크기의 ● 7개를 그려 줍니다. */
+#signupRrn2 {
+    padding-left: 24px;
+    caret-color: #222222;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='63' height='12' viewBox='0 0 63 12'%3E%3Cg fill='%23222'%3E%3Ccircle cx='4' cy='6' r='3'/%3E%3Ccircle cx='15' cy='6' r='3'/%3E%3Ccircle cx='26' cy='6' r='3'/%3E%3Ccircle cx='37' cy='6' r='3'/%3E%3Ccircle cx='48' cy='6' r='3'/%3E%3Ccircle cx='59' cy='6' r='3'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 40px center;
+    background-size: 63px 12px;
+}
+
+#signupRrn2[type="password"]:not(:placeholder-shown) {
+    color: transparent;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='74' height='12' viewBox='0 0 74 12'%3E%3Cg fill='%23222'%3E%3Ccircle cx='4' cy='6' r='3'/%3E%3Ccircle cx='15' cy='6' r='3'/%3E%3Ccircle cx='26' cy='6' r='3'/%3E%3Ccircle cx='37' cy='6' r='3'/%3E%3Ccircle cx='48' cy='6' r='3'/%3E%3Ccircle cx='59' cy='6' r='3'/%3E%3Ccircle cx='70' cy='6' r='3'/%3E%3C/g%3E%3C/svg%3E");
+    background-position: 24px center;
+    background-size: 74px 12px;
+}
+
+/* Edge 의 눈 모양(비밀번호 보기) 버튼 숨김 */
+#signupRrn2::-ms-reveal,
+#signupRrn2::-ms-clear {
+    display: none;
+}
+
+/* 카카오 계정 연동 회원가입 안내 배너 */
+.kakao-signup-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    background-color: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    color: #3b2f00;
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.kakao-signup-banner[hidden] {
+    display: none !important;
+}
+
+.kakao-signup-banner i {
+    color: #3c1e1e;
+    background: #fee500;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.kakao-signup-banner strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 2px;
+}
+
+.kakao-signup-banner p {
+    margin: 0;
+    color: #57534e;
+}
+

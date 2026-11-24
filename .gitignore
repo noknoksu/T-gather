@@ -1,1 +1,7 @@
-.env
+﻿script/config.js
+REPORT_FEATURE_README.md
+
+# 작업용 폴더 및 압축 파일 제외
+T-gather_*/
+t_gather_dbconnected/
+*.zip

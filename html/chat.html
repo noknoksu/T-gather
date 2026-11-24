@@ -9,10 +9,11 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <!-- CSS -->
-  <link rel="stylesheet" href="../css/common.css">
-  <link rel="stylesheet" href="../css/home.css">
-  <link rel="stylesheet" href="../css/chat.css">
-  <link rel="stylesheet" href="../css/chat-list.css">
+  <link rel="stylesheet" href="/css/common.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <link rel="stylesheet" href="/css/chat.css">
+  <link rel="stylesheet" href="/css/chat-list.css">
+  <link rel="stylesheet" href="/css/chat-settle.css">
 </head>
 <body>
 
@@ -24,7 +25,7 @@
 
       <div class="chat-topbar">
         <div class="home-logo">
-          <img src="../image/t_gather_text_logo.png" alt="T-Gather">
+          <img src="/image/t_gather_text_logo.png" alt="T-Gather">
         </div>
       </div>
 
@@ -46,10 +47,21 @@
           <h4 class="chat-post-title" id="chatRoomPost">첨성대에서 황리단길까지 택시타실 분</h4>
           <p class="chat-post-desc" id="chatRoomDesc"></p>
         </div>
+
+        <div class="chat-header-actions">
+          <button type="button" class="settle-open-btn" id="settleOpenBtn">
+            <span class="settle-coin">₩</span>
+            정산하기
+          </button>
+          <button type="button" class="settle-open-btn leave-btn" id="chatLeaveBtn">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            채팅방 나가기
+          </button>
+        </div>
       </section>
 
       <main class="chat-messages" id="chatMessages">
-     
+        <!-- 말풍선은 chat.js 가 채움 -->
       </main>
 
       <div class="chat-input-area">
@@ -63,7 +75,7 @@
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z"/></svg>
           홈
         </button>
-        <button type="button" class="nav-item">
+        <button type="button" class="nav-item" data-href="map.html">
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>
           지도
         </button>
@@ -79,13 +91,53 @@
 
     </div>
 
+    <!-- 정산하기 팝업 -->
+    <div class="settle-overlay" id="settleOverlay">
+      <div class="settle-modal" role="dialog" aria-modal="true" aria-labelledby="settleTitle">
+        <div class="settle-modal-head">
+          <h3 id="settleTitle">정산하기</h3>
+          <button type="button" class="settle-close" id="settleClose" aria-label="닫기">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <p class="settle-sub">함께 이용한 금액을 나눠 정산해요.</p>
+
+        <div class="settle-label">정산금액</div>
+        <label class="settle-amount-box">
+          <input type="text" id="settleAmount" inputmode="numeric" placeholder="예) 12,000" autocomplete="off">
+          <span>원</span>
+        </label>
+
+        <div class="settle-label-row">
+          <span class="settle-label">인원수</span>
+          <span class="settle-label-note">본인 포함</span>
+        </div>
+        <div class="settle-people">
+          <button type="button" class="settle-people-btn" data-n="2">2명</button>
+          <button type="button" class="settle-people-btn" data-n="3">3명</button>
+          <button type="button" class="settle-people-btn" data-n="4">4명</button>
+          <button type="button" class="settle-people-btn" data-n="5">5명</button>
+        </div>
+
+        <p class="settle-hint">금액을 입력하고 함께 이용한 인원수를 선택해 주세요.</p>
+
+        <div class="settle-preview">
+          <span>1인당 예상 금액</span>
+          <span class="settle-preview-money"><strong id="settlePer">-</strong> 원</span>
+        </div>
+
+        <button type="button" class="settle-submit" id="settleSubmit" disabled>입력 완료</button>
+      </div>
+    </div>
+
     <!-- 토스트 알림 메시지 컴포넌트 -->
     <div class="toast-msg" id="toastMsg">알림 메시지</div>
 
   </div>
 
- <script src="../script/common.js"></script>
-<script>requireLogin();</script>
-<script type="module" src="../script/chat-supabase.js"></script>
+  <!-- 자바스크립트 (common.js 가 제일 먼저) -->
+  <script src="/script/common.js"></script>
+  <script type="module" src="/script/chat-supabase.js"></script>
+  <script>requireLogin();</script>
 </body>
 </html>

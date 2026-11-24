@@ -115,6 +115,7 @@
     -webkit-overflow-scrolling: touch;
 }
 
+
 .chat-row {
     display: flex;
     gap: 8px;
@@ -225,4 +226,75 @@
 
 .chat-send-btn:active {
     opacity: 0.85;
+}
+
+:root {
+    --brand: #8960D9;
+    --brand-soft: #f1ebfc;
+}
+
+/* 내 말풍선 */
+.chat-row.my .chat-bubble {
+    background: var(--brand);
+    color: #ffffff;
+}
+
+
+
+
+
+/* 전송 버튼 / 입력창 눌렀을 때 테두리 */
+.chat-send-btn {
+    background: var(--brand);
+}
+
+.chat-input-area input:focus {
+    border-color: var(--brand);
+}
+
+/* 상대방 아바타 / 온라인 표시 */
+.chat-avatar,
+.chat-small-avatar {
+    background: var(--brand-soft);
+    color: var(--brand);
+}
+
+.chat-online {
+    background: var(--brand-soft);
+    color: var(--brand);
+}
+
+/* 하단 메뉴에서 선택된 "채팅" */
+.nav-item.is-active {
+    color: var(--brand);
+}
+
+/* 게시글 박스: 설명 줄 */
+.chat-post-box {
+    border: 1px solid #ececf0;
+}
+
+.chat-post-desc {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #777777;
+    word-break: keep-all;
+}
+
+.chat-post-desc[hidden] {
+    display: none;
+}
+
+.chat-header-actions { display: flex; gap: 8px; }
+.leave-btn { color: #d33; }
+.chat-system-note {
+  width: fit-content;
+  margin: 10px auto;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: #f3f4f6;
+  color: #888;
+  font-size: 12px;
+  text-align: center;
 }
