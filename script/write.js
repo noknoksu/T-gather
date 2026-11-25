@@ -196,18 +196,28 @@ function savePostLocal(post) {
     let placesService = null;
     let kakaoReadyCallbacks = [];
 
-    function initKakaoPlaces() {
-        if (typeof CONFIG === 'undefined' || !CONFIG.KAKAO_API_KEY) return;
-        const kakaoScript = document.createElement('script');
-        kakaoScript.src = `//dapi.kakao.com/v2/maps/sdk.js?appkey=${CONFIG.KAKAO_API_KEY}&libraries=services&autoload=false`;
-        kakaoScript.onload = () => {
-            kakao.maps.load(() => {
-                placesService = new kakao.maps.services.Places();
-                kakaoReadyCallbacks.forEach((cb) => cb(placesService));
-                kakaoReadyCallbacks = [];
-            });
-        };
-        document.head.appendChild(kakaoScript);
+    async function initKakaoPlaces() {
+        try {
+            let kakaoJsKey = (typeof CONFIG !== 'undefined' && CONFIG.KAKAO_API_KEY) || '';
+            if (!kakaoJsKey && typeof window.getPublicConfig === 'function') {
+                const pub = await window.getPublicConfig();
+                kakaoJsKey = pub.kakaoJsKey || '';
+            }
+            if (!kakaoJsKey) return;
+
+            const kakaoScript = document.createElement('script');
+            kakaoScript.src = `//dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(kakaoJsKey)}&libraries=services&autoload=false`;
+            kakaoScript.onload = () => {
+                kakao.maps.load(() => {
+                    placesService = new kakao.maps.services.Places();
+                    kakaoReadyCallbacks.forEach((cb) => cb(placesService));
+                    kakaoReadyCallbacks = [];
+                });
+            };
+            document.head.appendChild(kakaoScript);
+        } catch (err) {
+            console.error('카카오 지도 SDK 키 로드 실패:', err);
+        }
     }
 
     function withPlaces(callback) {

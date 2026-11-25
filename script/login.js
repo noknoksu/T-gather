@@ -63,16 +63,16 @@ function getKakaoRedirectUri() {
 
 /**
  * '카카오톡으로 시작하기' 버튼 클릭 핸들러
- * - 카카오 OAuth 2.0 인가 코드 요청
+ * - Supabase Edge Function(api-proxy)에서 카카오 OAuth 2.0 인가 URL을 받아 이동합니다.
  */
-export function handleKakaoStart() {
-    if (typeof CONFIG === 'undefined' || !CONFIG.KAKAO_REST_API_KEY) {
-        notify('카카오 REST API 키 설정(config.js)을 확인할 수 없습니다.');
+export async function handleKakaoStart() {
+    if (window.location.protocol === 'file:') {
+        notify('카카오 로그인은 로컬 웹 서버(http://localhost 등) 환경에서 실행해 주세요.');
         return;
     }
 
-    if (window.location.protocol === 'file:') {
-        notify('카카오 로그인은 로컬 웹 서버(http://localhost 등) 환경에서 실행해 주세요.');
+    if (typeof window.callApiProxy !== 'function') {
+        notify('API 프록시(api-proxy.js)를 불러올 수 없습니다.');
         return;
     }
 
@@ -86,16 +86,28 @@ export function handleKakaoStart() {
         sessionStorage.removeItem('tgather_kakao_signup');
     } catch (e) {}
 
-    const authUrl = new URL('https://kauth.kakao.com/oauth/authorize');
-    authUrl.searchParams.set('client_id', CONFIG.KAKAO_REST_API_KEY);
-    authUrl.searchParams.set('redirect_uri', getKakaoRedirectUri());
-    authUrl.searchParams.set('response_type', 'code');
-    authUrl.searchParams.set('scope', 'profile_nickname');
-    window.location.href = authUrl.toString();
+    try {
+        const data = await window.callApiProxy({
+            action: 'kakao-auth-url',
+            redirectUri: getKakaoRedirectUri()
+        });
+        if (!data?.authUrl) {
+            throw new Error('카카오 로그인 URL을 생성하지 못했습니다.');
+        }
+        window.location.href = data.authUrl;
+    } catch (err) {
+        console.error('카카오 로그인 시작 오류:', err);
+        notify(err?.message || '카카오 로그인 연결에 실패했습니다.');
+        if (kakaoBtn) {
+            kakaoBtn.disabled = false;
+            kakaoBtn.textContent = '카카오톡으로 시작하기';
+        }
+    }
 }
 
 /**
- * 카카오 인가 코드로 액세스 토큰 및 사용자 프로필을 조회한 뒤
+ * 카카오 인가 코드를 Supabase Edge Function(api-proxy)으로 보내
+ * 서버에서 안전하게 토큰 교환 및 사용자 프로필을 조회한 뒤
  * 기존 회원 로그인 또는 회원가입(signup.html) 자동 채움 이동을 수행합니다.
  */
 async function processKakaoCallback(code) {
@@ -111,58 +123,39 @@ async function processKakaoCallback(code) {
     }
 
     try {
-        if (typeof CONFIG === 'undefined' || !CONFIG.KAKAO_REST_API_KEY) {
-            throw new Error('config.js에 KAKAO_REST_API_KEY가 설정되어 있지 않습니다.');
+        if (typeof window.callApiProxy !== 'function') {
+            throw new Error('API 프록시(api-proxy.js)를 불러올 수 없습니다.');
         }
 
         const redirectUri = getKakaoRedirectUri();
 
-        // 1. 인가 코드(code)를 액세스 토큰으로 교환
-        const tokenParams = new URLSearchParams({
-            grant_type: 'authorization_code',
-            client_id: CONFIG.KAKAO_REST_API_KEY,
-            redirect_uri: redirectUri,
-            code
-        });
-        if (CONFIG.KAKAO_CLIENT_SECRET) {
-            tokenParams.set('client_secret', CONFIG.KAKAO_CLIENT_SECRET);
-        }
-
-        const tokenRes = await fetch('https://kauth.kakao.com/oauth/token', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8'
-            },
-            body: tokenParams.toString()
-        });
-
-        const tokenData = await tokenRes.json().catch(() => ({}));
-        if (!tokenRes.ok || !tokenData.access_token) {
-            console.error('카카오 토큰 발급 오류:', tokenData);
-            if (tokenData.error_code === 'KOE006') {
+        // 1~2. Supabase Edge Function에서 토큰 교환 + 사용자 정보 조회 일괄 처리
+        let kakaoUser;
+        try {
+            const loginRes = await window.callApiProxy({
+                action: 'kakao-login',
+                code,
+                redirectUri
+            });
+            kakaoUser = loginRes?.user;
+        } catch (proxyErr) {
+            const errData = proxyErr?.data || {};
+            console.error('카카오 로그인 프록시 오류:', errData, proxyErr);
+            if (errData.error_code === 'KOE006') {
                 notify(`카카오 콘솔에 Redirect URI(${redirectUri})를 등록해 주세요.`);
-            } else if (tokenData.error_code === 'KOE320') {
+            } else if (errData.error_code === 'KOE320') {
                 notify('카카오 인증 코드가 만료되었습니다. 다시 시도해 주세요.');
-            } else if (tokenData.error_code === 'KOE010') {
+            } else if (errData.error_code === 'KOE010') {
                 notify('카카오 앱 Client Secret 설정을 확인해 주세요.');
+            } else if (errData.stage === 'profile') {
+                notify('카카오 프로필 정보를 불러오지 못했습니다.');
             } else {
-                notify('카카오 인증 토큰 발급에 실패했습니다.');
+                notify(errData.error_description || '카카오 인증 토큰 발급에 실패했습니다.');
             }
             return;
         }
 
-        // 2. 액세스 토큰으로 카카오 사용자 정보 조회
-        const profileRes = await fetch('https://kapi.kakao.com/v2/user/me', {
-            method: 'GET',
-            headers: {
-                Authorization: `Bearer ${tokenData.access_token}`,
-                'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8'
-            }
-        });
-
-        const kakaoUser = await profileRes.json().catch(() => ({}));
-        if (!profileRes.ok || !kakaoUser.id) {
-            console.error('카카오 사용자 정보 조회 오류:', kakaoUser);
+        if (!kakaoUser || !kakaoUser.id) {
             notify('카카오 프로필 정보를 불러오지 못했습니다.');
             return;
         }
