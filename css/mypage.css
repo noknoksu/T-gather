@@ -1,0 +1,513 @@
+/* ==========================================
+   MYPAGE CSS
+   마이페이지: 프로필 / 내 활동 / 설정 / 고객지원 / 로그아웃
+   (common.css, home.css 뒤에 불러오세요. 하단 메뉴는 home.css 것을 씁니다.)
+========================================== */
+
+.mypage-screen {
+    --brand: #8960D9;
+    --brand-soft: #f1ebfc;
+
+    padding: 0;
+    overflow: hidden;
+    background: #f5f5f7;
+}
+
+/* ---------- 상단 로고 ---------- */
+
+.mypage-topbar {
+    flex-shrink: 0;
+    height: 52px;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    background: #ffffff;
+    border-bottom: 1px solid #e6e6e6;
+}
+
+/* 로고: 채팅 화면(.chat-topbar .home-logo)과 같은 값.
+   너비 160px, 이미지 안 투명 여백을 지우려고 왼쪽으로 22% 이동 */
+.mypage-topbar {
+    justify-content: flex-start;
+}
+
+.mypage-topbar > div {
+    width: 160px !important;
+    margin: 0 !important;
+    transform: translateX(-22%) !important;
+    line-height: 0;
+}
+
+.mypage-topbar > div img {
+    display: block;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+}
+
+/* ---------- 스크롤 영역 ---------- */
+
+.mypage-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.mypage-section {
+    margin-bottom: 8px;
+    padding: 4px 24px;
+    background: #ffffff;
+}
+
+/* ---------- 프로필 ---------- */
+
+.mypage-profile {
+    padding: 22px 24px 18px;
+}
+
+.profile-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.profile-avatar {
+    flex-shrink: 0;
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--brand-soft);
+    border: 1px solid #d9c9f5;
+    border-radius: 50%;
+    color: var(--brand);
+}
+
+.profile-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.profile-name {
+    font-size: 18px;
+    font-weight: 800;
+    color: #111111;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.profile-sub {
+    margin-top: 2px;
+    font-size: 13px;
+    color: #777777;
+}
+
+.profile-edit-btn {
+    flex-shrink: 0;
+    height: 34px;
+    padding: 0 14px;
+    background: #ffffff;
+    border: 1px solid #cfcfd6;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #333333;
+    cursor: pointer;
+}
+
+.profile-badge {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 4px 10px;
+    background: #ffffff;
+    border: 1px solid #2e9e5b;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1e7b3a;
+}
+
+.profile-badge.is-pending {
+    border-color: #bdbdc4;
+    color: #777777;
+}
+
+.profile-badge[hidden] {
+    display: none;
+}
+
+/* ---------- 메뉴 목록 ---------- */
+
+.mypage-section-title {
+    padding: 16px 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #8a8a93;
+}
+
+.mypage-row {
+    width: 100%;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: none;
+    border: none;
+    border-top: 1px solid #f0f0f3;
+    font-size: 15px;
+    color: #222222;
+    text-align: left;
+    cursor: pointer;
+}
+
+.mypage-section-title + .mypage-row {
+    border-top: none;
+}
+
+.mypage-row-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #b0b0b8;
+    font-size: 13px;
+}
+
+.mypage-count {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--brand);
+}
+
+.mypage-count:empty {
+    display: none;
+}
+
+/* ---------- 하단: 버전 / 로그아웃 / 회원탈퇴 ---------- */
+
+.mypage-footer {
+    margin-bottom: 0;
+    padding: 16px 24px 28px;
+}
+
+.mypage-version {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    font-size: 12px;
+    color: #a0a0a8;
+}
+
+.mypage-logout-btn {
+    width: 100%;
+    height: 48px;
+    background: #ffffff;
+    border: 1px solid #cfcfd6;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #222222;
+    cursor: pointer;
+}
+
+.mypage-withdraw-btn {
+    display: block;
+    margin: 16px auto 0;
+    background: none;
+    border: none;
+    font-size: 13px;
+    color: #e5484d;
+    cursor: pointer;
+}
+
+/* ---------- 하단 메뉴: 선택된 "마이페이지" ---------- */
+
+.mypage-screen .nav-item.is-active {
+    color: var(--brand);
+}
+
+/* ==========================================================
+   회원탈퇴 앱 전용 경고창
+   - app-container 안에 위치하므로 화면 바깥의 브라우저 팝업이 아닙니다.
+   - 모바일에서는 바텀 시트, 데스크톱 미리보기에서도 앱 프레임에만 표시됩니다.
+   - 기존 프로필/메뉴/하단 네비게이션 스타일은 변경하지 않습니다.
+========================================================== */
+
+.withdraw-overlay[hidden],
+.withdraw-error[hidden],
+.withdraw-complete[hidden],
+#withdrawForm[hidden] {
+    display: none !important;
+}
+
+.withdraw-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 500;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.withdraw-backdrop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: rgba(20, 18, 30, .53);
+    cursor: pointer;
+}
+
+.withdraw-sheet {
+    position: relative;
+    width: 100%;
+    max-height: min(94%, 720px);
+    padding: 30px 24px max(24px, env(safe-area-inset-bottom));
+    border-radius: 24px 24px 0 0;
+    background: #fff;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    box-shadow: 0 -10px 34px rgba(0,0,0,.16);
+    transform: translateY(24px);
+    opacity: 0;
+    transition: transform .2s ease, opacity .2s ease;
+}
+
+.withdraw-overlay.is-open .withdraw-sheet {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.withdraw-close {
+    position: absolute;
+    top: 15px;
+    right: 16px;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    color: #64748b;
+    background: #f3f4f6;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.withdraw-warning-icon {
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    margin-bottom: 14px;
+    border-radius: 16px;
+    background: #fff0f0;
+    color: #d73544;
+    font-size: 24px;
+    font-weight: 900;
+}
+
+.withdraw-title {
+    margin-bottom: 9px;
+    color: #15151b;
+    font-size: 21px;
+    font-weight: 800;
+    line-height: 1.4;
+    letter-spacing: -.5px;
+}
+
+.withdraw-description {
+    color: #555665;
+    font-size: 13.5px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.withdraw-description strong {
+    color: #be2935;
+}
+
+.withdraw-notice {
+    margin: 18px 0 20px;
+    padding: 15px 16px;
+    border-radius: 12px;
+    background: #faf7f7;
+    border: 1px solid #f3e5e7;
+}
+
+.withdraw-notice-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #7e363d;
+}
+
+.withdraw-notice ul {
+    padding-left: 17px;
+    margin-top: 9px;
+    color: #6b6268;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.withdraw-notice li + li { margin-top: 5px; }
+
+.withdraw-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #24242d;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.withdraw-password-field {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 48px;
+    padding: 0 7px 0 14px;
+    border: 1px solid #dcdde4;
+    border-radius: 11px;
+    background: #fff;
+}
+
+.withdraw-password-field:focus-within {
+    border-color: #8960d9;
+    box-shadow: 0 0 0 3px #8960d91c;
+}
+
+.withdraw-password-field input {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    background: none;
+    outline: none;
+    color: #111827;
+    font-size: 14px;
+}
+
+.withdraw-password-field input::placeholder { color: #a0a0aa; }
+
+.withdraw-password-field button {
+    flex-shrink: 0;
+    border: 0;
+    padding: 8px;
+    background: none;
+    color: #8065b7;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.withdraw-check-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin: 16px 0 18px;
+    color: #5b5c66;
+    font-size: 12px;
+    line-height: 1.55;
+    cursor: pointer;
+}
+
+.withdraw-check-row input {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    accent-color: #8960d9;
+    cursor: pointer;
+}
+
+.withdraw-check-row strong { color: #27272f; }
+
+.withdraw-error {
+    margin: -5px 0 13px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: #fff0f0;
+    color: #af2532;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.withdraw-confirm-btn,
+.withdraw-cancel-btn,
+.withdraw-done-btn {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    border: 0;
+    border-radius: 11px;
+    font-size: 14px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.withdraw-confirm-btn {
+    background: #d83246;
+    color: white;
+}
+
+.withdraw-confirm-btn:disabled {
+    background: #eaa3ae;
+    color: #fff;
+}
+
+.withdraw-cancel-btn {
+    margin-top: 8px;
+    background: #f2f2f6;
+    color: #34343f;
+}
+
+.withdraw-complete {
+    padding: 12px 0 4px;
+    text-align: center;
+}
+
+.withdraw-complete-icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 15px;
+    border-radius: 50%;
+    background: #eaf8ee;
+    color: #2d9952;
+    font-size: 23px;
+}
+
+.withdraw-complete h3 {
+    color: #1d1d26;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.withdraw-complete p {
+    margin: 12px 0 25px;
+    color: #62646e;
+    font-size: 13px;
+}
+
+.withdraw-done-btn { background: #8960d9; color: #fff; }
+
+/* 완료 후 이전 입력 UI와 닫기 버튼을 숨겨 실수로 다시 요청하지 않도록 합니다. */
+.withdraw-sheet.is-complete > .withdraw-close,
+.withdraw-sheet.is-complete > .withdraw-warning-icon,
+.withdraw-sheet.is-complete > .withdraw-title,
+.withdraw-sheet.is-complete > .withdraw-description,
+.withdraw-sheet.is-complete > .withdraw-notice { display: none; }
+
+@media (max-height: 680px) {
+    .withdraw-sheet { padding-top: 22px; }
+    .withdraw-notice { margin: 11px 0 14px; padding: 11px 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .withdraw-sheet { transition: none; }
+}

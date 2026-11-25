@@ -1,0 +1,317 @@
+/* =============================================================
+   T-Gather | 스마트폰 반응형 보정
+   - 기존 화면 디자인은 유지하되 기기 너비/높이, 노치, 홈 인디케이터,
+     가로 모드, iOS 입력 포커스에서 잘리지 않도록 처리합니다.
+   - 각 페이지의 마지막 CSS로 로드하여 화면별 기존 규칙을 덮어씁니다.
+   - PC의 390px 휴대폰 미리보기 프레임은 유지합니다.
+   ============================================================= */
+
+/* 일부 스마트폰에서 가로 회전 시 글자가 갑자기 확대되는 현상 방지 */
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+/* 긴 사용자 작성 텍스트 때문에 좌우 폭이 늘어나지 않도록 보정 */
+.app-container,
+.screen,
+.home-body,
+.mypage-body,
+.chat-list-body,
+.chat-messages,
+.write-body {
+    min-width: 0;
+}
+
+/* 홈 카드와 채팅 등에는 길게 이어진 영문/링크가 들어올 수 있습니다. */
+.post-card,
+.post-title,
+.post-route-meta,
+.chat-bubble,
+.chat-post-title,
+.chat-user-name,
+.mypage-row {
+    overflow-wrap: anywhere;
+}
+
+.home-tabs,
+.bottom-nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.home-tab,
+.nav-item {
+    min-width: 0;
+}
+
+.write-split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.write-split > * {
+    min-width: 0;
+}
+
+button,
+input,
+select,
+textarea {
+    touch-action: manipulation;
+}
+
+/* 실제 스마트폰/접이식 기기: 고정 390px 프레임을 전체 화면으로 전환.
+   600px 이하 데스크톱 브라우저 폭에서도 모바일 미리보기를 지원합니다. */
+@media (max-width: 600px), ((pointer: coarse) and (max-width: 1000px)) {
+    html,
+    body {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    body {
+        display: block;
+        background: #fff;
+    }
+
+    .app-container {
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+        height: 100vh; /* 구형 브라우저 대체값 */
+        height: 100dvh;
+        height: var(--tg-viewport-height, 100dvh);
+        max-height: none;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        margin: 0;
+    }
+
+    /* 'viewport-fit=cover'가 적용된 아이폰의 노치/상단 상태 표시줄 보호 */
+    .home-header,
+    .chat-topbar,
+    .mypage-topbar,
+    .top-header {
+        height: calc(52px + env(safe-area-inset-top, 0px));
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-left: max(24px, env(safe-area-inset-left, 0px));
+        padding-right: max(24px, env(safe-area-inset-right, 0px));
+    }
+
+    .write-header {
+        height: calc(48px + env(safe-area-inset-top, 0px));
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-left: max(16px, env(safe-area-inset-left, 0px));
+        padding-right: max(16px, env(safe-area-inset-right, 0px));
+    }
+
+    /* 하단 홈 바(제스처 표시 영역)가 네비게이션 버튼을 가리지 않게 */
+    .bottom-nav {
+        height: calc(68px + env(safe-area-inset-bottom, 0px));
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        padding-left: env(safe-area-inset-left, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    /* 글쓰기 버튼 위치를 늘어난 하단 네비게이션 높이만큼 보정 */
+    .home-screen > .fab {
+        bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+        right: max(24px, env(safe-area-inset-right, 0px));
+    }
+
+    .home-body {
+        padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* 폼의 맨 위/맨 아래가 안전 영역에 가려지지 않게 합니다. */
+    .login-screen,
+    .signup-screen {
+        padding-top: max(24px, env(safe-area-inset-top, 0px));
+        padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+    }
+
+    .signup-screen {
+        padding-left: max(24px, env(safe-area-inset-left, 0px));
+        padding-right: max(24px, env(safe-area-inset-right, 0px));
+    }
+
+    /* 화면 높이가 부족하면 중앙 정렬로 위쪽이 잘리는 문제를 예방합니다. */
+    .login-screen {
+        justify-content: safe center;
+        scroll-padding-top: 24px;
+        scroll-padding-bottom: 32px;
+    }
+
+    .signup-screen,
+    .write-body,
+    .mypage-body,
+    .chat-messages {
+        scroll-padding-bottom: 32px;
+    }
+
+    .splash-screen {
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* 모바일 Safari는 폼 글꼴이 16px 미만일 때 입력창을 자동 확대합니다. */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    textarea,
+    select {
+        font-size: 16px;
+    }
+
+    /* 지도: 지역 검색 입력창은 버튼을 밀어내지 않고 남는 공간을 사용합니다. */
+    .location-bar {
+        min-width: 0;
+        gap: 10px;
+        padding-left: max(24px, env(safe-area-inset-left, 0px));
+        padding-right: max(24px, env(safe-area-inset-right, 0px));
+    }
+
+    .search-wrapper {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .search-wrapper input {
+        flex: 1;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .location-bar > .write-btn {
+        white-space: nowrap;
+    }
+
+    /* 인증/탈퇴 모달: 키보드가 켜지거나 작은 화면에서도 내부 스크롤 허용 */
+    .modal-container {
+        max-height: calc(100% - env(safe-area-inset-top, 0px) - 12px);
+        padding-bottom: max(24px, env(safe-area-inset-bottom, 0px));
+    }
+
+    #guidelineModal .modal {
+        max-height: calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px);
+    }
+
+    .withdraw-sheet {
+        max-height: calc(100% - env(safe-area-inset-top, 0px) - 12px);
+    }
+
+    .chat-input-area,
+    .write-body,
+    .home-search,
+    .home-body {
+        padding-left: max(24px, env(safe-area-inset-left, 0px));
+        padding-right: max(24px, env(safe-area-inset-right, 0px));
+    }
+}
+
+/* 아주 좁은 휴대폰(320px 등): 버튼과 입력창이 나란히 놓일 수 있게 간격 축소 */
+@media (max-width: 350px) {
+    .home-header,
+    .chat-topbar,
+    .mypage-topbar,
+    .top-header {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .home-search,
+    .home-body,
+    .chat-user-header,
+    .chat-messages,
+    .chat-input-area,
+    .write-body,
+    .mypage-section,
+    .mypage-profile,
+    .mypage-footer,
+    .location-bar {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .signup-screen {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .search-wrapper input {
+        font-size: 18px;
+    }
+
+    .write-map-btn {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    .home-screen > .fab {
+        right: 16px;
+    }
+}
+
+/* 짧은 가로 화면: 필수 조작 버튼(특히 지도 아래 네비게이션) 보호 */
+@media (max-height: 500px) and (orientation: landscape) {
+    .home-header,
+    .chat-topbar,
+    .mypage-topbar,
+    .top-header {
+        height: calc(44px + env(safe-area-inset-top, 0px));
+    }
+
+    .write-header {
+        height: calc(44px + env(safe-area-inset-top, 0px));
+    }
+
+    .bottom-nav {
+        height: calc(56px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .home-screen > .fab {
+        bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .home-search {
+        padding-bottom: 8px;
+    }
+
+    .home-tabs .home-tab {
+        height: 42px;
+    }
+
+    .map-screen .location-bar {
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    .map-screen .map-container {
+        min-height: 60px;
+    }
+
+    .map-screen .route-panel {
+        max-height: 124px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        overflow-y: auto;
+    }
+
+    .login-screen,
+    .signup-screen {
+        padding-top: max(16px, env(safe-area-inset-top, 0px));
+        padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
+    }
+
+    .login-screen .login-logo {
+        max-width: 200px;
+        margin-bottom: 14px;
+    }
+
+    .login-screen .input-field {
+        margin-bottom: 12px;
+    }
+
+    .login-screen .login-btn-kakao {
+        margin-top: 16px;
+    }
+}

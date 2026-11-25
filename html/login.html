@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>T-Gather - 로그인</title>
+
+  <!-- FontAwesome 아이콘 스타일 시트 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- 공통 및 로그인/모달 전용 CSS 스타일 시트 -->
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="../css/login.css">
+  <link rel="stylesheet" href="../css/login-design.css">
+  <link rel="stylesheet" href="../css/guideline.css">
+  <!-- 반응형 레이아웃: 기기별 크기·노치·키보드·가로 모드 보정 -->
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+
+  <!-- 전체 모바일 앱 프레임 컨테이너 -->
+  <div class="app-container">
+
+    <!-- 로그인 화면 영역 -->
+    <div class="screen login-screen" id="loginScreen">
+      <form class="login-form" id="loginForm">
+        <!-- 로고 이미지 및 이미지 로드 실패 시 대체 텍스트 표시 -->
+        <div class="login-logo">
+          <img src="../image/t_gather_text_logo.png" alt="T-Gather" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <div class="login-logo-fallback">T-Gather</div>
+        </div>
+
+        <!-- 아이디 및 비밀번호 입력 필드 -->
+        <input type="text" id="loginId" class="input-field" placeholder="아이디" autocomplete="username" required>
+        <input type="password" id="loginPw" class="input-field" placeholder="비밀번호" autocomplete="current-password" required>
+
+        <!-- 버튼 그룹 -->
+        <button type="submit" class="login-btn login-btn-dark" id="loginSubmitBtn">로그인</button>
+        <button type="button" class="login-btn login-btn-dark login-btn-shadow" id="goToSignupBtn" onclick="location.href='signup.html'">회원가입</button>
+
+        <!-- 카카오 소셜 로그인 버튼 -->
+        <button type="button" class="login-btn login-btn-kakao" id="kakaoStartBtn">카카오톡으로 시작하기</button> 
+      </form>
+    </div>
+
+    <!-- 커뮤니티 이용 안내 팝업 모달 (로그인 성공 직후 홈 진입 전 노출) -->
+    <div class="modal-overlay guideline-overlay" id="guidelineModal" aria-hidden="true">
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button class="close-btn" id="closeGuideline" aria-label="팝업 닫기">&times;</button>
+        <div class="warning-icon">!</div>
+        <h2 id="modalTitle">게시글 작성 전 필수 안내</h2>
+        <p class="warning-text">커뮤니티 가이드라인 위반 시 <strong>사전 경고 없이 즉시 제재</strong>될 수 있습니다.</p>
+        <div class="guideline-box">
+          <h3>금지 행위</h3>
+          <ul>
+            <li>욕설, 모욕, 비방 및 괴롭힘</li>
+            <li>허위 사실 유포 및 명예훼손</li>
+            <li>개인정보 무단 공개 및 사생활 침해</li>
+            <li>불법 정보 게시, 사기 및 협박</li>
+            <li>기타 커뮤니티 운영 정책 위반 행위</li>
+          </ul>
+        </div>
+        <div class="penalty-box">
+          <h3>위반 시 제재 조치</h3>
+          <p>위반 행위가 확인되면 게시글 삭제, 이용 제한, 계정 정지 또는 영구 이용 정지 등의 조치가 적용될 수 있습니다.</p>
+        </div>
+        <div class="law-box">
+          <h3>법적 책임 안내</h3>
+          <p>게시물의 내용과 행위에 따라 관련 법령이 적용될 수 있으며, 사안에 따라 신고 또는 민·형사상 책임이 발생할 수 있습니다.</p>
+        </div>
+        <p class="notice-text">게시 전 안내사항을 확인하고 커뮤니티 규정을 준수해 주세요.</p>
+        <button class="confirm-btn" id="confirmGuideline">확인했습니다</button>
+      </section>
+    </div>
+
+    <!-- 토스트 알림 메시지 컴포넌트 -->
+    <div class="toast-msg" id="toastMsg">알림 메시지</div>
+
+  </div>
+
+  <!-- 환경 설정(카카오 REST API 키) 로드 -->
+  <script src="../script/config.js?v=2"></script>
+
+  <!-- 공통 유틸리티 및 폼 검증 스크립트 로드 -->
+  <script src="../script/common.js"></script>
+  <script src="../script/guideline.js"></script>
+  
+  <!-- Supabase 모듈 연동 및 로그인/카카오 로그인 이벤트 바인딩 스크립트 -->
+  <script type="module">
+    import { db } from '../Connect_DB.js';
+    window.db = db; // 전역 스코프 등록 (필요 시 활용)
+    import { handleLogin, handleKakaoStart, initKakaoLogin } from '../script/login.js?v=5';
+    
+    // 로그인 폼 제출 시 Supabase RPC 기반 handleLogin 함수 실행
+    document.getElementById('loginForm').addEventListener('submit', handleLogin);
+
+    // 카카오톡으로 시작하기 버튼 클릭 시 카카오 로그인 시작
+    document.getElementById('kakaoStartBtn').addEventListener('click', handleKakaoStart);
+
+    // 카카오 로그인 리다이렉트 콜백(?code=...) 및 가입 완료 후 진입 처리
+    initKakaoLogin();
+  </script>
+
+</body>
+</html>
