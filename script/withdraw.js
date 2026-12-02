@@ -3,7 +3,7 @@
  *
  * - 브라우저 기본 confirm()/prompt() 대신 앱 프레임 안의 모달을 사용합니다.
  * - 현재 비밀번호와 주의사항 확인을 요구합니다.
- * - DB의 withdraw_my_account RPC가 true를 반환한 경우에만 로그인 상태를 지웁니다.
+ * - DB의 withdraw_my_account_v2 RPC가 true를 반환한 경우에만 로그인 상태를 지웁니다.
  * - 실패한 경우 계정/세션은 유지하고 모달에 오류를 표시합니다.
  *
  * 주의: 현재 프로젝트는 Supabase Auth가 아닌 자체 로그인 RPC를 사용합니다.
@@ -34,13 +34,14 @@ export function WithdrawDialog(db, getCurrentUser) {
     if (!trigger || !overlay || !panel || !form || !password || !acknowledge ||
         !submit || !errorMessage || !doneView || !doneButton) return;
 
+    let kakaoMode = false;
     let busy = false;
     let completed = false;
     let previousFocus = null;
 
     /** 제출 가능 상태를 현재 입력값에 맞춰 갱신합니다. */
     function updateSubmitState() {
-        submit.disabled = busy || completed || !acknowledge.checked || !password.value;
+        submit.disabled = busy || completed || !acknowledge.checked || (!kakaoMode && !password.value);
     }
 
     /** 실패 메시지는 앱 모달 안에서만 표시합니다. */
@@ -59,6 +60,13 @@ export function WithdrawDialog(db, getCurrentUser) {
         if (busy || completed) return;
         previousFocus = document.activeElement;
         form.reset();
+        const member = getCurrentUser();
+        kakaoMode = member?.login_provider === 'kakao' || String(member?.email || '').endsWith('@kakao.tgather.local');
+        password.closest('.withdraw-password-field').style.display = kakaoMode ? 'none' : '';
+        password.closest('.withdraw-password-field').hidden = kakaoMode;
+        form.querySelector('label[for=withdrawPassword]').textContent = kakaoMode ? '카카오 계정으로 본인 확인 후 탈퇴합니다.' : '본인 확인을 위한 비밀번호';
+        password.required = !kakaoMode;
+        submit.textContent = kakaoMode ? '카카오 인증 후 계정 삭제' : '계정 영구 삭제';
         password.type = 'password';
         if (passwordToggle) {
             passwordToggle.textContent = '보기';
@@ -69,7 +77,7 @@ export function WithdrawDialog(db, getCurrentUser) {
         overlay.classList.add('is-open');
         panel.setAttribute('aria-busy', 'false');
         updateSubmitState();
-        requestAnimationFrame(() => password.focus({ preventScroll: true }));
+        requestAnimationFrame(() => (kakaoMode ? acknowledge : password).focus({ preventScroll: true }));
     }
 
     /** 처리 중이 아닐 때만 취소를 허용합니다. */
@@ -90,7 +98,7 @@ export function WithdrawDialog(db, getCurrentUser) {
         acknowledge.disabled = value;
         closeButtons?.forEach((button) => { button.disabled = value; });
         if (passwordToggle) passwordToggle.disabled = value;
-        submit.textContent = value ? '탈퇴 처리 중…' : '계정 영구 삭제';
+        submit.textContent = value ? '탈퇴 처리 중…' : kakaoMode ? '카카오 인증 후 계정 삭제' : '계정 영구 삭제';
         updateSubmitState();
     }
 
@@ -98,7 +106,8 @@ export function WithdrawDialog(db, getCurrentUser) {
     function clearLoginStorage() {
         const keys = [
             'user', 'tgather_user', 'loggedInUser',
-            'currentUser', 'loginUser', 'userInfo', 'tgather_dev'
+            'currentUser', 'loginUser', 'userInfo', 'tgather_dev',
+            'tgather_kakao_signup', 'tgather_write_draft', 'tgather_posts_adult', 'tgather_posts_minor'
         ];
         for (const storage of [sessionStorage, localStorage]) {
             for (const key of keys) {
@@ -112,7 +121,7 @@ export function WithdrawDialog(db, getCurrentUser) {
     /** DB 오류 원인에 맞는 사용자 친화적인 문구로 변환합니다. */
     function formatError(error) {
         if (error?.code === '23503') {
-            return '작성한 게시글 또는 채팅 데이터가 연결되어 있어 탈퇴를 완료하지 못했습니다. 관리자에게 문의해 주세요.';
+            return '연결된 데이터 정리에 실패했습니다. 변경된 내용은 저장되지 않았습니다. 관리자에게 문의해 주세요.';
         }
         if (error?.code === 'PGRST202' || error?.code === '42883') {
             return '회원탈퇴 서버 설정을 확인할 수 없습니다. 관리자에게 문의해 주세요.';
@@ -131,7 +140,7 @@ export function WithdrawDialog(db, getCurrentUser) {
             showError('로그인 정보를 확인할 수 없습니다. 다시 로그인해 주세요.');
             return;
         }
-        if (!password.value || !acknowledge.checked) {
+        if ((!kakaoMode && !password.value) || !acknowledge.checked) {
             showError('비밀번호를 입력하고 안내사항에 동의해 주세요.');
             updateSubmitState();
             return;
@@ -141,8 +150,17 @@ export function WithdrawDialog(db, getCurrentUser) {
         const enteredPassword = password.value;
         setBusy(true);
         try {
-            const { data, error } = await db.rpc('withdraw_my_account', {
-                p_user_id: user.user_id,
+            if (kakaoMode) {
+                const state = Array.from(crypto.getRandomValues(new Uint8Array(24)), n => n.toString(16).padStart(2, '0')).join('');
+                const redirectUri = new URL('login.html', location.href).href;
+                const response = await window.callApiProxy({ action: 'kakao-auth-url', redirectUri, state, reauthenticate: true });
+                if (!response?.authUrl) throw new Error('카카오 인증 URL 오류');
+                sessionStorage.setItem('tgather_kakao_withdraw', JSON.stringify({ state, userId: String(user.user_id) }));
+                location.assign(response.authUrl);
+                return;
+            }
+            const { data, error } = await db.rpc('withdraw_my_account_v2', {
+                p_user_id: String(user.user_id),
                 p_login_id: user.login_id,
                 p_password: enteredPassword
             });

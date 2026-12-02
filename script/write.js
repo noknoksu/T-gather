@@ -195,6 +195,17 @@ function savePostLocal(post) {
     // 카카오맵 Places 키워드 검색 연동 (map.html과 동일한 방식)
     let placesService = null;
     let kakaoReadyCallbacks = [];
+    let userCoords = { lat: 35.7898, lng: 129.3320 }; // GPS 미허용 시 기본값(경주)
+
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            },
+            () => {},
+            { timeout: 5000, maximumAge: 60000 }
+        );
+    }
 
     async function initKakaoPlaces() {
         try {
@@ -237,7 +248,7 @@ function savePostLocal(post) {
             const keyword = inputEl.value.trim();
             if (!keyword) return;
             withPlaces((ps) => {
-                const defaultCenter = new kakao.maps.LatLng(35.7898, 129.3320);
+                const defaultCenter = new kakao.maps.LatLng(userCoords.lat, userCoords.lng);
                 ps.keywordSearch(keyword, (data, status) => {
                     listEl.innerHTML = '';
                     if (status !== kakao.maps.services.Status.OK) {

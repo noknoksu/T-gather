@@ -16,6 +16,31 @@ let checkedNickname = '';
 let isNicknameChecking = false;
 let kakaoSignupInfo = null;
 
+// 가입 화면과 중복확인에서 동일한 형식 규칙을 사용합니다.
+function validSignupName(value) {
+    return /^[가-힣]{2,5}$/.test(value) || /^[A-Za-z]+(?: [A-Za-z]+)*$/.test(value) && value.length >= 2 && value.length <= 20;
+}
+function validSignupNickname(value) {
+    return /^[가-힣A-Za-z0-9]{2,12}$/.test(value);
+}
+function validSignupId(value) {
+    return /^[A-Za-z0-9]{6,12}$/.test(value);
+}
+function validateSignupBirth(front, back, today = new Date()) {
+    if (!/^\d{6}$/.test(front)) return { field: 'front' };
+    const yy = Number(front.slice(0, 2));
+    const mm = Number(front.slice(2, 4));
+    const dd = Number(front.slice(4, 6));
+    // 기존 앱의 두 자리 연도 기준을 유지하되 현재 연도에 맞춰 자동 갱신합니다.
+    const recentCentury = yy <= today.getFullYear() % 100;
+    const fullYear = (recentCentury ? 2000 : 1900) + yy;
+    const birth = new Date(fullYear, mm - 1, dd);
+    if (mm < 1 || mm > 12 || dd < 1 || birth.getFullYear() !== fullYear ||
+        birth.getMonth() !== mm - 1 || birth.getDate() !== dd || birth > today) return { field: 'front' };
+    if (!(recentCentury ? /^[34]$/ : /^[12]$/).test(back)) return { field: 'back' };
+    return { fullYear, mm, dd, g: back };
+}
+
 /** 카카오 로그인으로부터 전달된 가입 대기 정보를 읽어옵니다. */
 function loadKakaoSignupInfo() {
     try {
@@ -193,10 +218,10 @@ async function checkDuplicateId() {
     const button = document.getElementById('checkIdBtn');
     const badge = document.getElementById('idCheckBadge');
 
-    const userId = input.value.trim();
+    const userId = input.value;
 
-    if (!/^[a-zA-Z0-9]{6,12}$/.test(userId)) {
-        showToast('아이디는 영문과 숫자 조합 6~12자로 입력해 주세요.');
+    if (!validSignupId(userId)) {
+        showToast('아이디를 다시입력해주세요.');
         input.focus();
         return;
     }
@@ -213,7 +238,7 @@ async function checkDuplicateId() {
         
         const data = { exists: !available };
 
-        if (input.value.trim() !== userId) {
+        if (input.value !== userId) {
             showToast('아이디가 변경되었습니다. 다시 확인해 주세요.');
             return;
         }
@@ -261,10 +286,10 @@ async function checkDuplicateNickname() {
     const button = document.getElementById('checkNicknameBtn');
     const badge = document.getElementById('nicknameCheckBadge');
 
-    const nickname = input.value.trim();
+    const nickname = input.value;
 
-    if (nickname.length < 2 || nickname.length > 12) {
-        showToast('닉네임은 2~12자로 입력해 주세요.');
+    if (!validSignupNickname(nickname)) {
+        showToast('닉네임을 다시입력해주세요.');
         input.focus();
         return;
     }
@@ -281,7 +306,7 @@ async function checkDuplicateNickname() {
         
         const data = { exists: !available };
 
-        if (input.value.trim() !== nickname) {
+        if (input.value !== nickname) {
             showToast('닉네임이 변경되었습니다. 다시 확인해 주세요.');
             return;
         }
@@ -343,10 +368,10 @@ async function handleSignup(event) {
 
     // 입력값 추출
     const name = nameInput ? nameInput.value.trim() : '';
-    const nickname = nicknameInput ? nicknameInput.value.trim() : '';
+    const nickname = nicknameInput ? nicknameInput.value : '';
     const phone = phoneInput ? phoneInput.value.trim() : '';
     const email = emailInput ? emailInput.value.trim() : '';
-    const userId = idInput ? idInput.value.trim() : '';
+    const userId = idInput ? idInput.value : '';
     const password = pwInput ? pwInput.value : '';
     const passwordConfirm = pwConfirmInput ? pwConfirmInput.value : '';
     const rrn1 = rrn1Input ? rrn1Input.value.trim() : '';
@@ -354,10 +379,7 @@ async function handleSignup(event) {
 
     // ★ 1. [이름 정교 검증]: 숫자가 들어가면(예: 김경서12) 바로 차단
     // 순수 완성형 한글(2~5자) 또는 순수 영문(2~20자)만 허용
-    const koreanNameRegex = /^[가-힣]{2,5}$/;
-    const englishNameRegex = /^[a-zA-Z\s]{2,20}$/;
-
-    if (!name || (!koreanNameRegex.test(name) && !englishNameRegex.test(name))) {
+    if (!validSignupName(name)) {
         showToast('이름을 다시 입력해주세요.');
         if (nameInput) {
             unlockNameInput();
@@ -366,61 +388,29 @@ async function handleSignup(event) {
         return;
     }
 
-    // 2. [주민번호 앞자리 생년월일 검증]
-    if (!/^[0-9]{6}$/.test(rrn1)) {
-        showToast('주민등록번호 앞자리 6자리를 확인해 주세요.');
-        if (rrn1Input) rrn1Input.focus();
+    // 2~3. 실제 달력 날짜 및 출생연도에 맞는 뒷자리 확인
+    const birthResult = validateSignupBirth(rrn1, rrn2);
+    if (birthResult.field === 'front') {
+        showToast('주민번호 앞자리를 다시 입력해주세요.');
+        rrn1Input?.focus();
         return;
     }
-
-    const yy = parseInt(rrn1.substring(0, 2), 10);
-    const mm = parseInt(rrn1.substring(2, 4), 10);
-    const dd = parseInt(rrn1.substring(4, 6), 10);
-
-    if (mm < 1 || mm > 12) {
-        showToast('올바른 생년월일 6자리를 입력해 주세요.');
-        if (rrn1Input) rrn1Input.focus();
-        return;
-    }
-
-    const isBorn2000s = yy >= 0 && yy <= 26;
-    const yearPrefix = isBorn2000s ? '20' : '19';
-    const fullYear = parseInt(yearPrefix + rrn1.substring(0, 2), 10);
-
-    const maxDaysInMonth = new Date(fullYear, mm, 0).getDate();
-    if (dd < 1 || dd > maxDaysInMonth) {
-        showToast('올바른 생년월일 6자리를 입력해 주세요.');
-        if (rrn1Input) rrn1Input.focus();
-        return;
-    }
-
-    const birthDateObj = new Date(fullYear, mm - 1, dd);
-    const today = new Date();
-    today.setHours(23, 59, 59, 999);
-
-    if (birthDateObj > today) {
-        showToast('주민번호 앞자리를 다시 확인해 주세요.');
-        if (rrn1Input) rrn1Input.focus();
-        return;
-    }
-
-    // 3. [주민번호 뒷자리 성별코드 검증] (1999년생까지 1-2 / 2000년생부터 3-4)
-    const g = rrn2.charAt(0);
-    if (!g || !/^[1-4]$/.test(g)) {
+    if (birthResult.field === 'back') {
         showToast('주민번호 뒷자리를 다시 입력해주세요.');
-        if (rrn2Input) rrn2Input.focus();
+        rrn2Input?.focus();
         return;
     }
+    const { fullYear, mm, dd, g } = birthResult;
 
-    if (!isBorn2000s && (g !== '1' && g !== '2')) {
-        showToast('주민번호 뒷자리를 다시 입력해주세요.');
-        if (rrn2Input) rrn2Input.focus();
+    // 형식 오류는 인증/중복확인 여부보다 먼저 안내합니다.
+    if (!validSignupNickname(nickname)) {
+        showToast('닉네임을 다시입력해주세요.');
+        nicknameInput?.focus();
         return;
     }
-
-    if (isBorn2000s && (g !== '3' && g !== '4')) {
-        showToast('주민번호 뒷자리를 다시 입력해주세요.');
-        if (rrn2Input) rrn2Input.focus();
+    if (!kakaoSignupInfo && !validSignupId(userId)) {
+        showToast('아이디를 다시입력해주세요.');
+        idInput?.focus();
         return;
     }
 
@@ -437,12 +427,6 @@ async function handleSignup(event) {
     }
 
     // 5. [닉네임 검증]
-    if (nickname.length < 2 || nickname.length > 12) {
-        showToast('닉네임은 2~12자로 입력해 주세요.');
-        if (nicknameInput) nicknameInput.focus();
-        return;
-    }
-
     if (!isNicknameChecked || checkedNickname !== nickname) {
         showToast('닉네임 중복확인을 진행해 주세요.');
         if (nicknameInput) nicknameInput.focus();
@@ -461,12 +445,6 @@ async function handleSignup(event) {
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             showToast('올바른 이메일 주소를 입력해 주세요.');
             if (emailInput) emailInput.focus();
-            return;
-        }
-
-        if (!/^[a-zA-Z0-9]{6,12}$/.test(userId)) {
-            showToast('아이디는 영문과 숫자 조합 6~12자로 입력해 주세요.');
-            if (idInput) idInput.focus();
             return;
         }
 

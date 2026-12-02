@@ -11,6 +11,8 @@ let lastMessageId = 0;
 let otherLastRead = 0;      // 상대가 마지막으로 읽은 메시지 번호
 let sending = false;
 let otherAvatar = '??';
+let roomClosed = false;
+let polling = false;
 let otherLeft = false;      // 상대방이 나간 방인지
 
 function lockInput() {
@@ -145,6 +147,18 @@ async function loadHeader() {
 }
 
 async function pollMessages() {
+  if (roomClosed || polling) return;
+  polling = true;
+  try {
+    const { data: room, error: roomError } = await db.rpc('get_chat_room', { p_user_id: user.user_id, p_room_id: roomId });
+    if (roomError) return; // 일시적인 통신 장애와 삭제를 구분합니다.
+    if (!room?.length) {
+      roomClosed = true;
+      $('chatMessages').replaceChildren();
+      lockInput();
+      location.replace('chat-list.html');
+      return;
+    }
   const { data, error } = await db.rpc('get_chat_messages', {
     p_user_id: user.user_id, p_room_id: roomId, p_after_id: lastMessageId
   });
@@ -166,10 +180,11 @@ async function pollMessages() {
 
   // 새 메시지를 화면에 그렸으니 읽음 처리
   await db.rpc('mark_chat_read', { p_user_id: user.user_id, p_room_id: roomId });
+  } finally { polling = false; }
 }
 
 async function sendMessage() {
-  if (sending || otherLeft) return;
+  if (sending || otherLeft || roomClosed) return;
   const input = $('chatInput');
   const text = input.value.trim();
   if (!text) return;
@@ -200,14 +215,22 @@ async function init() {
   await pollMessages();
   setInterval(async () => {
     await pollMessages();
-    await refreshReadStatus();
+    if (!roomClosed) await refreshReadStatus();
   }, POLL_MS);
 
   $('chatSendBtn').addEventListener('click', sendMessage);
   $('chatInput').addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); sendMessage(); }
   });
-  $('chatBackBtn').addEventListener('click', () => (location.href = 'chat-list.html'));
+  $('chatBackBtn')?.addEventListener('click', () => (location.href = 'chat-list.html'));
+    // T-Gather 로고를 누르면 홈으로 이동
+    const logo = document.querySelector('.chat-topbar .home-logo');
+    if (logo) {
+      logo.style.cursor = 'pointer';
+      logo.setAttribute('role', 'link');
+      logo.setAttribute('aria-label', '홈으로 이동');
+      logo.addEventListener('click', () => { location.href = 'home.html'; });
+    }
     $('chatLeaveBtn')?.addEventListener('click', async () => {
     if (!confirm('채팅방을 나갈까요?\n나가면 이 대화를 다시 볼 수 없어요.')) return;
     const { error } = await db.rpc('leave_chat_room', {

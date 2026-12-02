@@ -25,6 +25,8 @@
     .location-bar { flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; }
     .search-wrapper { display: flex; align-items: center; gap: 8px; }
     .search-wrapper .pin { font-size: 24px; color: #000; }
+    .gps-btn { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: none; border-radius: 50%; background: #f3f0fa; color: #8A63D2; cursor: pointer; flex-shrink: 0; padding: 0; }
+    .gps-btn:active { transform: scale(0.94); }
     .search-wrapper input { font-size: 24px; font-weight: 800; border: none; outline: none; width: 150px; color: #000; padding: 0; }
     .search-wrapper input::placeholder { color: #ccc; }
     
@@ -96,10 +98,14 @@
       <!-- 지역 검색 및 글쓰기 버튼 바 -->
       <div class="location-bar">
         <div class="search-wrapper">
-          <svg class="pin" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 2C8.13 2 5 5.13 5 9C5 14.25 12 22 12 22C12 22 19 14.25 19 9C19 5.13 15.87 2 12 2ZM12 11.5C10.62 11.5 9.5 10.38 9.5 9C9.5 7.62 10.62 6.5 12 6.5C13.38 6.5 14.5 7.62 14.5 9C14.5 10.38 13.38 11.5 12 11.5Z" fill="black"/>
-          </svg>
-          <input type="text" id="locationInput" value="경주" placeholder="지역 입력">
+          <button type="button" class="gps-btn" id="gpsBtn" title="내 현재 위치로 이동" aria-label="내 현재 위치로 이동">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+              <circle cx="12" cy="12" r="7"/>
+            </svg>
+          </button>
+          <input type="text" id="locationInput" value="내 위치 확인 중..." placeholder="지역 입력">
         </div>
         <button type="button" class="fab write-btn" id="mapWriteBtn">
           <svg class="fab-plus" viewBox="0 0 13 13" aria-hidden="true"><path d="M6.5 0V13M0 6.5H13" stroke="currentColor" stroke-width="2.2" fill="none"/></svg>글쓰기
@@ -242,16 +248,20 @@
     function initKakaoMap() {
       kakao.maps.load(() => {
 
+        const DEFAULT_LAT = 35.7898;
+        const DEFAULT_LNG = 129.3320;
         const container = document.getElementById('map');
         const options = {
-          center: new kakao.maps.LatLng(35.7898, 129.3320), // 기본 중심 좌표 (경주)
+          center: new kakao.maps.LatLng(DEFAULT_LAT, DEFAULT_LNG), // GPS 실패 시 기본 중심 좌표 (경주)
           level: 6
         };
         const map = new kakao.maps.Map(container, options);
         const ps = new kakao.maps.services.Places();
+        const geocoder = new kakao.maps.services.Geocoder();
 
         let currentMarkers = [];
         let activeInfoWindow = null;
+        let myLocationOverlay = null;
 
         // ===== 경로 관련 상태 관리 =====
         let startPoint = null;   // { name, lat, lng }
@@ -511,11 +521,105 @@
             .catch(error => console.error('TourAPI 에러:', error));
         }
 
-        // 초기 지도 중심(경주) 기준 관광지 마커 로드
-        fetchAndDrawMarkers(35.7898, 129.3320);
+        const locationInput = document.getElementById('locationInput');
+
+        /**
+         * 좌표(lat, lng)를 행정구역 이름으로 변환해 상단 지역 입력창에 표시
+         */
+        function updateRegionName(lat, lng, fallbackName) {
+          geocoder.coord2RegionCode(lng, lat, (result, status) => {
+            if (status === kakao.maps.services.Status.OK && result.length > 0) {
+              const region = result.find(r => r.region_type === 'H') || result[0];
+              const name = region.region_2depth_name || region.region_1depth_name || fallbackName;
+              locationInput.value = name.split(' ')[0];
+            } else if (fallbackName) {
+              locationInput.value = fallbackName;
+            }
+          });
+        }
+
+        /**
+         * 지도를 특정 좌표로 이동 + 내 위치 마커 + 행정구역명 + 주변 관광지 로드
+         */
+        function applyUserLocation(lat, lng) {
+          const myPos = new kakao.maps.LatLng(lat, lng);
+          map.setCenter(myPos);
+
+          if (myLocationOverlay) myLocationOverlay.setMap(null);
+          myLocationOverlay = new kakao.maps.CustomOverlay({
+            position: myPos,
+            zIndex: 4,
+            content: `<div style="width:16px;height:16px;border-radius:50%;background:#3B82F6;border:3px solid #fff;box-shadow:0 0 0 4px rgba(59,130,246,0.28);" title="내 현재 위치"></div>`
+          });
+          myLocationOverlay.setMap(map);
+
+          updateRegionName(lat, lng, '현재 위치');
+          fetchAndDrawMarkers(lat, lng);
+        }
+
+        /**
+         * 데스크톱 PC(유선랜 등)에서 브라우저 GPS가 실패할 때 IP 기반 대략 위치 폴백
+         */
+        async function fetchLocationByIp() {
+          const res = await fetch('https://ipwho.is/');
+          const data = await res.json();
+          if (data && data.success && typeof data.latitude === 'number' && typeof data.longitude === 'number') {
+            return { lat: data.latitude, lng: data.longitude };
+          }
+          throw new Error('IP 위치 조회 실패');
+        }
+
+        /**
+         * 내 현재 위치(GPS -> 실패 시 IP 위치 -> 최후 경주) 마커 표시 및 지도 이동
+         */
+        function moveToCurrentLocation(isInitial = false) {
+          const fallbackChain = async (gpsErr) => {
+            if (gpsErr) console.warn('GPS 위치 조회 실패:', gpsErr.code, gpsErr.message);
+            try {
+              const ipLoc = await fetchLocationByIp();
+              applyUserLocation(ipLoc.lat, ipLoc.lng);
+              return;
+            } catch (ipErr) {
+              console.warn('IP 위치 폴백도 실패:', ipErr);
+            }
+
+            if (isInitial) {
+              locationInput.value = '경주';
+              fetchAndDrawMarkers(DEFAULT_LAT, DEFAULT_LNG);
+            } else {
+              const reason = gpsErr?.code === 1
+                ? '브라우저 위치 권한이 차단되어 있습니다. 주소창의 위치 아이콘에서 허용해 주세요.'
+                : 'PC 위치 서비스를 불러올 수 없습니다. Windows 설정 > 개인정보 > 위치가 켜져 있는지 확인해 주세요.';
+              alert(reason);
+            }
+          };
+
+          if (!navigator.geolocation) {
+            fallbackChain(null);
+            return;
+          }
+
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              applyUserLocation(pos.coords.latitude, pos.coords.longitude);
+            },
+            (err) => {
+              fallbackChain(err);
+            },
+            { enableHighAccuracy: false, timeout: 6000, maximumAge: 300000 }
+          );
+        }
+
+        // 초기 진입 시 내 현재 위치(GPS)로 지도 및 주변 관광지 로드 (실패 시 경주로 폴백)
+        moveToCurrentLocation(true);
+
+        // GPS 버튼 클릭 시 내 위치로 다시 이동
+        const gpsBtn = document.getElementById('gpsBtn');
+        if (gpsBtn) {
+          gpsBtn.addEventListener('click', () => moveToCurrentLocation(false));
+        }
 
         // 상단 지역 입력창 엔터 검색 시 중심 좌표 이동 및 마커 갱신
-        const locationInput = document.getElementById('locationInput');
         locationInput.addEventListener('keydown', function(e) {
           if (e.key === 'Enter') {
             const keyword = locationInput.value.trim();

@@ -104,15 +104,18 @@ async function loadRelatedPosts(currentPost, currentPostId, idCol) {
     const authorIds = [...new Set(matched.map((p) => p.author_id).filter((v) => v !== null && v !== undefined))];
     const authorMap = new Map();
     if (authorIds.length > 0) {
-      const { data: authors } = await db
+      const { data: authors, error: authorError } = await db
         .from('user_mst')
         .select('user_id, nickname, birth_date, gender')
         .in('user_id', authorIds);
+      if (authorError) throw authorError;
       (authors || []).forEach((a) => authorMap.set(String(a.user_id), a));
     }
 
     container.innerHTML = '';
-    matched.forEach((item) => {
+    const visiblePosts = matched.filter(item => authorMap.has(String(item.author_id)));
+    if (!visiblePosts.length) { container.innerHTML = '<div class="detail-related-empty">연관된 다른 글이 없습니다.</div>'; return; }
+    visiblePosts.forEach((item) => {
       const itemId = item.post_id ?? item.id;
       const authorObj = authorMap.get(String(item.author_id));
       const authorMeta = formatAuthorBadge(authorObj);
@@ -152,61 +155,210 @@ async function loadRelatedPosts(currentPost, currentPostId, idCol) {
 
 const STATUS_LABELS = { OPEN: '모집중', IN_TALK: '협의중', CLOSED: '모집 완료' };
 
-// 내 글일 때: 채팅 버튼 자리에 모집 상태 변경 버튼 (모집중 / 협의중 / 모집 완료)
-function setupStatusControl(post) {
+// ---------- 내 글: 더보기(⋯) 메뉴 / 수정 / 상태 변경 / 삭제 ----------
+function openLayer(kind) {
+  // kind: 'sheet'(아래에서 올라옴) | 'dialog'(가운데 팝업) | 'menu'(⋯ 아래 드롭다운)
+  const frame = document.querySelector('.app-container');
+  const overlay = document.createElement('div');
+  overlay.className = `dt-overlay dt-${kind}`;
+  const panel = document.createElement('div');
+  panel.className = 'dt-panel';
+  overlay.appendChild(panel);
+  const close = () => overlay.remove();
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  frame.appendChild(overlay);
+  return { panel, close };
+}
+
+function makeItem(text, onClick, extraClass = '') {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = `dt-item ${extraClass}`.trim();
+  b.textContent = text;
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+function setupOwnerMenu(post) {
   const me = typeof getUser === 'function' ? getUser() : null;
   const myId = me ? Number(me.user_id ?? me.id) : null;
-  const area = document.querySelector('.detail-action-area');
-  if (!myId || !area) return;
-
-  // 내 글에서는 채팅 버튼을 없앰
-  $('detailChatBtn')?.remove();
-
-  // 정보공유 글은 모집 상태가 없으므로 버튼을 만들지 않음
-  if (post.category && post.category !== 'taxi') return;
+  if (!myId) return;
 
   const postId = Number(post.post_id ?? post.id);
-  let current = post.status;
+  const isTaxi = !post.category || post.category === 'taxi';
+  let currentStatus = post.status;
 
-  const wrap = document.createElement('div');
-  wrap.className = 'detail-status';
-  const buttons = {};
+  // 내 글에서는 채팅 버튼 제거
+  $('detailChatBtn')?.remove();
 
-  function paint() {
-    Object.entries(buttons).forEach(([key, b]) => {
-      b.classList.toggle('is-active', key === current);
-      b.setAttribute('aria-pressed', String(key === current));
+  const moreBtn = document.querySelector('.detail-header [aria-label="더보기"]');
+  if (!moreBtn) return;
+  moreBtn.removeAttribute('onclick');   // 기존 "준비 중" 토스트 제거
+
+  // 상태 변경 시트
+  function openStatusSheet() {
+    const { panel, close } = openLayer('sheet');
+    Object.entries(STATUS_LABELS).forEach(([key, label]) => {
+      const item = makeItem(label + (key === currentStatus ? '  ✓' : ''), async () => {
+        if (key === currentStatus) { close(); return; }
+        const { error } = await db.rpc('set_post_status', {
+          p_user_id: myId, p_post_id: postId, p_status: key
+        });
+        if (error) {
+          console.error('상태 변경 실패:', error);
+          showToast(error.message || '상태를 바꾸지 못했어요.');
+          return;
+        }
+        currentStatus = key;
+        close();
+        showToast(`'${label}'(으)로 바꿨어요.`);
+      }, key === currentStatus ? 'is-current' : '');
+      panel.appendChild(item);
     });
+    panel.appendChild(makeItem('닫기', close, 'dt-cancel'));
   }
 
-  let busy = false;
-  Object.entries(STATUS_LABELS).forEach(([key, label]) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'detail-status-btn';
-    b.textContent = label;
-    b.addEventListener('click', async () => {
-      if (busy || key === current) return;
-      busy = true;
-      const { error } = await db.rpc('set_post_status', {
-        p_user_id: myId, p_post_id: postId, p_status: key
+  // 수정 시트
+  function openEditSheet() {
+    const { panel, close } = openLayer('sheet');
+    panel.classList.add('dt-form');
+
+    const field = (labelText, el) => {
+      const wrap = document.createElement('label');
+      wrap.className = 'dt-field';
+      const span = document.createElement('span');
+      span.textContent = labelText;
+      wrap.append(span, el);
+      return wrap;
+    };
+    const input = (value, max) => {
+      const i = document.createElement('input');
+      i.type = 'text'; i.value = value || ''; i.maxLength = max;
+      return i;
+    };
+
+    const heading = document.createElement('h3');
+    heading.className = 'dt-heading';
+    heading.textContent = '게시글 수정';
+    panel.appendChild(heading);
+
+    const titleI = input(post.title, 100);
+    panel.appendChild(field('제목', titleI));
+
+    let originI, destI, capS, timeI, undecided;
+    if (isTaxi) {
+      originI = input(post.origin_name, 100);
+      destI = input(post.dest_name, 100);
+      panel.appendChild(field('출발지', originI));
+      panel.appendChild(field('도착지', destI));
+
+      capS = document.createElement('select');
+      [2, 3, 4].forEach((n) => {
+        const o = document.createElement('option');
+        o.value = n; o.textContent = `${n}명`;
+        if (Number(post.max_members) === n) o.selected = true;
+        capS.appendChild(o);
       });
-      busy = false;
+      panel.appendChild(field('모집 인원 (본인 포함)', capS));
+
+      timeI = document.createElement('input');
+      timeI.type = 'time';
+      timeI.value = post.depart_at ? String(post.depart_at).slice(11, 16) : '';
+      undecided = document.createElement('input');
+      undecided.type = 'checkbox';
+      undecided.checked = !post.depart_at;
+      timeI.disabled = undecided.checked;
+      undecided.addEventListener('change', () => { timeI.disabled = undecided.checked; });
+      const undecidedWrap = document.createElement('label');
+      undecidedWrap.className = 'dt-check';
+      undecidedWrap.append(undecided, document.createTextNode(' 시간 미정'));
+      const timeField = field('출발 시간', timeI);
+      timeField.appendChild(undecidedWrap);
+      panel.appendChild(timeField);
+    }
+
+    const contentT = document.createElement('textarea');
+    contentT.rows = 4; contentT.value = post.content || '';
+    panel.appendChild(field('내용', contentT));
+
+    const saveBtn = makeItem('저장', async () => {
+      const title = titleI.value.trim();
+      if (!title) return showToast('제목을 입력해 주세요.');
+
+      let origin = null, dest = null, departAt = null, max = null;
+      if (isTaxi) {
+        origin = originI.value.trim();
+        dest = destI.value.trim();
+        if (!origin) return showToast('출발지를 입력해 주세요.');
+        if (!dest) return showToast('도착지를 입력해 주세요.');
+        max = Number(capS.value);
+        if (!undecided.checked) {
+          if (!timeI.value) return showToast('출발 시간을 선택하거나 "시간 미정"을 체크해 주세요.');
+          const datePart = post.depart_at
+            ? String(post.depart_at).slice(0, 10)
+            : new Date().toISOString().split('T')[0];
+          departAt = `${datePart}T${timeI.value}:00`;
+        }
+      }
+
+      saveBtn.disabled = true;
+      const { error } = await db.rpc('update_post', {
+        p_user_id: myId, p_post_id: postId,
+        p_title: title, p_content: contentT.value.trim(),
+        p_origin: origin, p_dest: dest, p_depart_at: departAt, p_max: max
+      });
       if (error) {
-        console.error('상태 변경 실패:', error);
-        if (typeof showToast === 'function') showToast(error.message || '상태를 바꾸지 못했어요.');
+        console.error('수정 실패:', error);
+        showToast(error.message || '게시글을 수정하지 못했어요.');
+        saveBtn.disabled = false;
         return;
       }
-      current = key;
-      paint();
-      if (typeof showToast === 'function') showToast(`'${label}'(으)로 바꿨어요.`);
-    });
-    buttons[key] = b;
-    wrap.appendChild(b);
-  });
+      close();
+      showToast('게시글을 수정했어요.');
+      setTimeout(() => location.reload(), 600);
+    }, 'dt-primary');
 
-  paint();
-  area.appendChild(wrap);
+    panel.appendChild(saveBtn);
+    panel.appendChild(makeItem('취소', close, 'dt-cancel'));
+  }
+
+  // 삭제 확인 팝업
+  function openDeleteDialog() {
+    const { panel, close } = openLayer('dialog');
+    const msg = document.createElement('p');
+    msg.className = 'dt-message';
+    msg.textContent = '게시글을 정말 삭제하시겠습니까?';
+    const sub = document.createElement('p');
+    sub.className = 'dt-submessage';
+    sub.textContent = '삭제하면 이 글과 연결된 채팅방도 함께 사라져요.';
+    const row = document.createElement('div');
+    row.className = 'dt-row';
+    const del = makeItem('게시글 삭제', async () => {
+      del.disabled = true;
+      const { error } = await db.rpc('delete_post', { p_user_id: myId, p_post_id: postId });
+      if (error) {
+        console.error('삭제 실패:', error);
+        showToast(error.message || '게시글을 삭제하지 못했어요.');
+        del.disabled = false;
+        return;
+      }
+      close();
+      showToast('게시글을 삭제했어요.');
+      setTimeout(() => location.replace('home.html'), 700);
+    }, 'dt-danger');
+    row.append(makeItem('취소', close, 'dt-cancel-inline'), del);
+    panel.append(msg, sub, row);
+  }
+
+  // ⋯ 메뉴
+  moreBtn.addEventListener('click', () => {
+    const { panel, close } = openLayer('menu');
+    panel.appendChild(makeItem('게시글 수정', () => { close(); openEditSheet(); }));
+    if (isTaxi) {
+      panel.appendChild(makeItem('게시글 상태 변경', () => { close(); openStatusSheet(); }));
+    }
+    panel.appendChild(makeItem('게시글 삭제', () => { close(); openDeleteDialog(); }, 'dt-danger-text'));
+  });
 }
 
 // 작성자와 채팅하기 버튼: 상태 결정 + 클릭 시 방 생성/이동
@@ -366,13 +518,22 @@ async function initDetail() {
 
     let authorInfo = null;
     if (post.author_id !== null && post.author_id !== undefined) {
-      const { data: authorData } = await db
+      const { data: authorData, error: authorError } = await db
         .from('user_mst')
         .select('user_id, nickname, birth_date, gender')
         .eq('user_id', post.author_id)
         .maybeSingle();
+      if (authorError) throw authorError;
       authorInfo = authorData;
     }
+
+    if (!authorInfo) { location.replace('home.html'); return; }
+    // 열린 상세 화면에서도 삭제된 게시글을 계속 표시하지 않습니다.
+    setInterval(async () => {
+      if (document.hidden) return;
+      const { data: current, error: checkError } = await db.from('post_mst').select(idCol).eq(idCol, postId).maybeSingle();
+      if (!checkError && !current) { $('detailScreen').hidden = true; location.replace('home.html'); }
+    }, 5000);
 
     $('detailTitle').textContent = post.title || '제목 없음';
     $('detailAuthorMeta').textContent = formatAuthorBadge(authorInfo);
@@ -408,8 +569,8 @@ async function initDetail() {
 
     const me = typeof getUser === 'function' ? getUser() : null;
     const myId = me ? Number(me.user_id ?? me.id) : null;
-    if (myId && Number(post.author_id) === myId) {
-      setupStatusControl(post);                         // 내 글: 상태 변경
+        if (myId && Number(post.author_id) === myId) {
+      setupOwnerMenu(post);                             // 내 글: ⋯ 메뉴
     } else {
       await setupChatButton($('detailChatBtn'), post);  // 남의 글: 채팅하기
     }

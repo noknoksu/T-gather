@@ -89,7 +89,7 @@
   <script type="module">
     import { db } from '../Connect_DB.js';
     window.db = db; // 전역 스코프 등록 (필요 시 활용)
-    import { handleLogin, handleKakaoStart, initKakaoLogin } from '../script/login.js?v=5';
+    import { handleLogin, handleKakaoStart, initKakaoLogin } from '../script/login.js?v=6';
     
     // 로그인 폼 제출 시 Supabase RPC 기반 handleLogin 함수 실행
     document.getElementById('loginForm').addEventListener('submit', handleLogin);

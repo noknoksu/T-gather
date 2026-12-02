@@ -239,10 +239,30 @@ export async function initKakaoLogin() {
     const oauthError = params.get('error');
     const oauthErrorDesc = params.get('error_description');
     const kakaoJoined = params.get('kakao_joined');
+    const oauthState = params.get('state');
 
     // 주소창의 일회성 쿼리 파라미터 정리 (새로고침 시 인가 코드 재사용 에러 KOE320 방지)
     if (code || oauthError || kakaoJoined) {
         window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    // 탈퇴를 요청한 탭에서만 일회성 state를 확인하고 서버에서 카카오 본인인증을 진행합니다.
+    const pendingRaw = sessionStorage.getItem('tgather_kakao_withdraw');
+    if (pendingRaw && (code || oauthError)) {
+        sessionStorage.removeItem('tgather_kakao_withdraw');
+        try {
+            const pending = JSON.parse(pendingRaw);
+            if (oauthError || !code || !oauthState || oauthState !== pending.state) throw new Error('카카오 인증이 취소되었거나 일치하지 않습니다.');
+            const result = await window.callApiProxy({ action: 'kakao-withdraw', code, redirectUri: getKakaoRedirectUri(), userId: pending.userId });
+            if (result?.ok !== true) throw new Error('회원탈퇴를 완료하지 못했습니다.');
+            for (const storage of [sessionStorage, localStorage]) {
+                for (const key of ['user','tgather_user','loggedInUser','currentUser','loginUser','userInfo','tgather_dev','tgather_kakao_signup','tgather_write_draft','tgather_posts_adult','tgather_posts_minor']) storage.removeItem(key);
+            }
+            notify('회원탈퇴가 완료되었습니다.');
+        } catch (error) {
+            notify(error.message || '회원탈퇴를 완료하지 못했습니다.');
+        }
+        return;
     }
 
     if (kakaoJoined === '1') {

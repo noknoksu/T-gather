@@ -31,7 +31,7 @@
       </div>
 
       <!-- 회원가입 입력 폼 -->
-      <form class="signup-form" id="signupForm" onsubmit="handleSignup(event)">
+      <form class="signup-form" id="signupForm" novalidate onsubmit="handleSignup(event)">
         <!-- 카카오 간편가입 안내 배너 (카카오 로그인 후 미가입 진입 시 노출) -->
         <div class="kakao-signup-banner" id="kakaoSignupBanner" hidden>
           <i class="fa-solid fa-comment"></i>
@@ -51,9 +51,9 @@
         <div class="form-group">
           <label class="form-label">주민등록번호</label>
           <div class="rrn-container">
-            <input type="text" id="signupRrn1" class="input-field" maxlength="6" placeholder="990101" pattern="[0-9]{6}" required>
+            <input type="text" id="signupRrn1" inputmode="numeric" class="input-field" maxlength="6" placeholder="990101" pattern="[0-9]{6}" required>
             <span>-</span>
-            <input type="text" id="signupRrn2" class="input-field" maxlength="1" placeholder="1" pattern="[1-4]" required>
+            <input type="text" id="signupRrn2" inputmode="numeric" class="input-field" maxlength="1" placeholder="1" pattern="[1-4]" required>
           </div>
         </div>
 
@@ -82,7 +82,7 @@
             </span>
           </div>
           <div class="inline-input-group">
-            <input type="text" id="signupNickname" class="input-field" placeholder="2~12자 (다른 사람에게 보여요)" maxlength="12" autocomplete="off" required>
+            <input type="text" id="signupNickname" class="input-field" placeholder="2~12자 (다른 사람에게 보여요)" autocomplete="off" required>
             <button type="button" class="btn-action-inline" id="checkNicknameBtn" onclick="checkDuplicateNickname()">
               <i class="fa-solid fa-check"></i> 중복확인
             </button>
@@ -220,7 +220,7 @@
   <!-- 공통 유틸리티 및 인증/폼 검증 스크립트 로드 -->
   <script src="../script/common.js"></script>
   <script src="../script/auth.js"></script>
-  <script src="../script/signup.js?v=4"></script>
+  <script src="../script/signup.js?v=5"></script>
 
   <!-- Supabase 모듈 연결: db 인스턴스를 전역으로 노출하여 auth.js와 signup.js에서 활용 -->
   <script type="module">

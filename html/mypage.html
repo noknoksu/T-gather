@@ -153,9 +153,9 @@
         <div class="withdraw-notice">
           <p class="withdraw-notice-title">탈퇴 전에 꼭 확인해 주세요.</p>
           <ul>
-            <li>회원정보와 내가 작성한 게시글이 삭제됩니다.</li>
-            <li>게시글에 연결된 신청 내역도 삭제될 수 있습니다.</li>
-            <li>삭제한 계정은 복구할 수 없으며 다시 가입해야 합니다.</li>
+            <li>회원정보, 내가 작성한 게시글 및 관련 채팅방이 삭제됩니다.</li>
+            <li>게시글과 채팅에 연결된 활동 내역도 삭제될 수 있습니다.</li>
+            <li>탈퇴 기록(회원번호·탈퇴 일시)만 별도로 보관하며 계정은 복구할 수 없습니다.</li>
           </ul>
         </div>
 
@@ -200,6 +200,7 @@
 
   <!-- 자바스크립트 로드 (common.js가 가장 먼저 로드되어 세션 및 라우팅 제어) -->
   <script src="/script/common.js"></script>
+  <script src="../script/api-proxy.js"></script>
   <!-- 마이페이지 전용 비즈니스 로직 스크립트 (ES Module) -->
   <script type="module" src="/script/mypage.js"></script>
   

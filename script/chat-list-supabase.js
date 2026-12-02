@@ -47,7 +47,9 @@ function el(tag, className, text) {
 /**
  * 채팅 목록 초기화 및 데이터 로드 함수 (Supabase RPC 연동)
  */
+let loading = false;
 async function init() {
+    if (loading) return;
     // 비로그인 사용자 접근 차단 및 로그인 페이지로 리다이렉트
     if (!user) { 
         location.replace('login.html'); 
@@ -56,6 +58,7 @@ async function init() {
 
     if (!listBody) return;
 
+    loading = true;
     try {
         // Supabase RPC('get_my_chat_rooms')를 호출하여 현재 사용자의 채팅방 목록 조회
         const { data, error } = await db.rpc('get_my_chat_rooms', { p_user_id: user.user_id });
@@ -121,8 +124,10 @@ async function init() {
         if (typeof showToast === 'function') {
             showToast('채팅 목록을 불러오지 못했어요.');
         }
-    }
+    } finally { loading = false; }
 }
 
 // 스크립트 실행 진입점
 init();
+setInterval(() => { if (!document.hidden) init(); }, 5000);
+window.addEventListener('pageshow', (e) => { if (e.persisted) init(); });

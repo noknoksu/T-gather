@@ -62,11 +62,13 @@ Deno.serve(async (req: Request) => {
       authUrl.searchParams.set('redirect_uri', redirectUri);
       authUrl.searchParams.set('response_type', 'code');
       authUrl.searchParams.set('scope', 'profile_nickname');
+      if (typeof body.state === 'string' && /^[a-f0-9]{48}$/.test(body.state)) authUrl.searchParams.set('state', body.state);
+      if (body.reauthenticate === true) authUrl.searchParams.set('prompt', 'login');
       return jsonResponse({ authUrl: authUrl.toString() });
     }
 
     // 3. 카카오 인가 코드 -> 액세스 토큰 교환 + 사용자 프로필 조회 (서버에서 Secret 사용)
-    if (action === 'kakao-login') {
+    if (action === 'kakao-login' || action === 'kakao-withdraw') {
       const restKey = Deno.env.get('KAKAO_REST_API_KEY') || '';
       const clientSecret = Deno.env.get('KAKAO_CLIENT_SECRET') || '';
       const code = String(body?.code || '');
@@ -126,6 +128,25 @@ Deno.serve(async (req: Request) => {
         }, 400);
       }
 
+      if (action === 'kakao-withdraw') {
+        const userId = String(body?.userId || '');
+        const kakaoId = String(kakaoUser.id);
+        // 기존 ID가 11자리에서 잘리는 구조이므로, 충돌 가능성이 있는 계정은 자동 탈퇴 금지.
+        if (!userId || !/^\d{1,11}$/.test(kakaoId)) {
+          return jsonResponse({ error: '카카오 계정 식별자를 확인할 수 없습니다. 관리자에게 문의해 주세요.' }, 400);
+        }
+        const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
+        const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '';
+        if (!supabaseUrl || !serviceKey) return jsonResponse({ error: '회원탈퇴 서버 설정을 확인해 주세요.' }, 500);
+        const result = await fetch(`${supabaseUrl}/rest/v1/rpc/withdraw_kakao_member_v2`, {
+          method: 'POST',
+          headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_user_id: userId, p_kakao_id: kakaoId }),
+        });
+        if (!result.ok) return jsonResponse({ error: '회원탈퇴 데이터 정리에 실패했습니다. 관리자에게 문의해 주세요.' }, 500);
+        if (await result.json() !== true) return jsonResponse({ error: '가입한 카카오 계정과 일치하지 않습니다.' }, 403);
+        return jsonResponse({ ok: true });
+      }
       return jsonResponse({ ok: true, user: kakaoUser });
     }
 

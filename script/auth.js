@@ -98,8 +98,8 @@ async function openVerifyModal() {
     const name = nameInput ? nameInput.value.trim() : '';
     const phone = phoneInput ? phoneInput.value.trim() : '';
 
-    if (!name) {
-        showToast('이름을 먼저 입력해 주세요.');
+    if (!validSignupName(name)) {
+        showToast('이름을 다시 입력해주세요.');
         if (nameInput) nameInput.focus();
         return;
     }

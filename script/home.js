@@ -99,9 +99,9 @@ import { db } from '../Connect_DB.js';
       article.style.cursor = 'pointer';
 
       article.innerHTML = `
-        ${hasCap?`<span class="post-badge ${closed?'is-closed':talking?'is-talking':'is-open'}">${closed?'모집 완료':talking?'협의중':'모집중'} ${current}/${cap}</span><div class="post-time">${esc(time)}</div>`:''}
+        ${hasCap?`<span class="post-badge ${closed?'is-closed':talking?'is-talking':'is-open'}">${closed?'모집 완료':talking?'협의중':'모집중'}</span><div class="post-time">${esc(time)}</div>`:''}
         <h3 class="post-title">${highlight(p.title||'제목 없음')}</h3>
-        ${taxi?`<div class="post-route-meta">${route}</div>${hasCap?`<div class="post-posting-info">모집 인원 ${current}/${cap}명</div>`:''}`:`<p class="post-desc">${highlight(p.content||'')}</p>`}
+        ${taxi?`<div class="post-route-meta">${route}</div>${hasCap?`<div class="post-posting-info">모집 인원 ${cap}명</div>`:''}`:`<p class="post-desc">${highlight(p.content||'')}</p>`}
         <div class="post-foot">
           <span>${highlight(nickname)} · ${esc(created)}</span>
           <span class="post-stats">
@@ -151,7 +151,11 @@ import { db } from '../Connect_DB.js';
   tabs.forEach(t=>t.addEventListener('click',()=>selectTab(t.dataset.filter)));
   if(search)search.addEventListener('input',()=>{searchText=search.value.trim();render();});
 
+  let loading=false;
   async function load(){
+    if(loading) return;
+    loading=true;
+    try {
     if(!userId){
       if(empty){empty.hidden=false;empty.textContent='로그인 정보를 확인할 수 없습니다. 다시 로그인해 주세요.';}
       return;
@@ -172,11 +176,13 @@ import { db } from '../Connect_DB.js';
       const ids=[...new Set(posts.map(p=>p.author_id).filter(v=>v!==null&&v!==undefined))];
       if(ids.length){
         const {data:authors,error:authorError}=await db.from('user_mst').select('user_id,nickname').in('user_id',ids);
-        if(!authorError){
+        if(authorError) throw authorError;
+        {
           const map=new Map((authors||[]).map(a=>[String(a.user_id),a.nickname]));
-          posts=posts.map(p=>({...p,author_nickname:map.get(String(p.author_id))||'회원'}));
+          posts=posts.filter(p=>map.has(String(p.author_id))).map(p=>({...p,author_nickname:map.get(String(p.author_id))||'회원'}));
         }
       }
+      if(!ids.length) posts=[];
       // 좋아요 수 / 내가 눌렀는지 (실패해도 목록은 그대로 보여줌)
       try{
         const postIds=posts.map(p=>Number(p.post_id??p.id)).filter(Number.isFinite);
@@ -202,10 +208,12 @@ import { db } from '../Connect_DB.js';
         empty.textContent=e?.message?.includes('birth_date')?'회원 생년월일을 확인할 수 없습니다.':'게시글을 불러오지 못했습니다. Supabase SQL 설정을 확인해 주세요.';
       }
     }
+    } finally { loading=false; }
   }
 
   selectTab(new URLSearchParams(location.search).get('tab')||'all',false);
   load();
+  setInterval(()=>{ if(!document.hidden) load(); },10000);
   // 상세 화면에서 좋아요를 누르고 '뒤로 가기'로 돌아오면 숫자를 새로 불러옴
   window.addEventListener('pageshow',e=>{ if(e.persisted) load(); });
 })();

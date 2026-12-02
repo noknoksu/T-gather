@@ -318,3 +318,18 @@
 .chat-report-btn[hidden] { display: none !important; }
 .chat-report-btn:focus-visible { outline: 2px solid #8b62e8; outline-offset: 2px; }
 .chat-report-btn:active { background: #f0e9ff; }
+
+.chat-user-info .chat-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  margin-right: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #292929;
+  cursor: pointer;
+}
