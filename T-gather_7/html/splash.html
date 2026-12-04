@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>T-Gather</title>
+
+  <!-- FontAwesome 아이콘 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="../css/splash.css">
+  <!-- 반응형 레이아웃: 기기별 크기·노치·키보드·가로 모드 보정 -->
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+
+  <!-- 전체 앱 모바일 프레임 컨테이너 -->
+  <div class="app-container">
+
+    <!-- 스플래시 화면 (2.5초 뒤 login.html 로 이동) -->
+    <div class="splash-screen" id="splashScreen">
+      <div class="splash-logo">
+        <img src="../image/t_gather_logo.png" alt="T-Gather" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <div class="splash-logo-fallback">T-Gather</div>
+      </div>
+    </div>
+
+    <!-- 토스트 알림 메시지 컴포넌트 -->
+    <div class="toast-msg" id="toastMsg">알림 메시지</div>
+
+  </div>
+
+  <!-- 자바스크립트 (common.js 가 제일 먼저) -->
+  <script src="../script/common.js"></script>
+  <script src="../script/splash.js"></script>
+</body>
+</html>

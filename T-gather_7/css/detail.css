@@ -1,0 +1,352 @@
+/* ==========================================
+    DETAIL CSS (게시글 상세 화면 전용)
+    common.css 앱 프레임 규격과 완벽 호환
+========================================== */
+
+.detail-screen {
+    padding: 0;
+    background-color: #ffffff;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 상단 헤더 */
+.detail-header {
+    flex-shrink: 0;
+    height: 54px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #ffffff;
+    border-bottom: 1px solid #f1f5f9;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.detail-icon-btn {
+    width: 36px;
+    height: 36px;
+    background: none;
+    border: none;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 50%;
+}
+
+.detail-icon-btn:active {
+    background-color: #f8fafc;
+}
+
+.detail-header-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+/* 메인 스크롤 영역 */
+.detail-body {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 36px;
+}
+
+/* 1. 본문 섹션 */
+.detail-post-section {
+    padding: 22px 20px 20px;
+}
+
+.detail-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #111827;
+    line-height: 1.4;
+    margin-bottom: 14px;
+    word-break: keep-all;
+}
+
+.detail-author-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.detail-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: #f3effd;
+    border: 1px solid #e5dcfb;
+    color: #9b7ce8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.detail-author-meta {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.detail-time {
+    font-size: 12px;
+    color: #9ca3af;
+}
+
+.detail-content {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #4b5563;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin-bottom: 22px;
+    min-height: 24px;
+}
+
+.detail-like-btn {
+    background: none;
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #6b7280;
+    cursor: pointer;
+    padding: 4px 0;
+}
+
+.detail-like-btn svg {
+    color: #7b52ff;
+}
+
+.detail-like-btn.is-liked svg {
+    fill: #7b52ff;
+}
+
+.detail-like-btn strong {
+    font-weight: 600;
+    color: #4b5563;
+}
+
+/* 섹션 간 얇은 구분선 */
+.detail-divider {
+    height: 1px;
+    background-color: #f1f5f9;
+    width: 100%;
+}
+
+/* 2 & 3. 연관된 다른 글 / 근처 식당 섹션 */
+.detail-section {
+    padding: 20px;
+}
+
+.detail-section-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #111827;
+    margin-bottom: 14px;
+}
+
+.detail-related-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* 연관 글 카드 */
+.detail-related-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background-color: #f8f9fa;
+    border-radius: 12px;
+    padding: 12px 14px;
+}
+
+.detail-related-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+}
+
+.detail-related-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    flex: 1;
+}
+
+.detail-related-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1f2937;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.detail-related-sub {
+    font-size: 11px;
+    color: #9ca3af;
+}
+
+.detail-related-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background-color: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #374151;
+    cursor: pointer;
+}
+
+.detail-related-btn:active {
+    background-color: #f3f4f6;
+}
+
+.detail-related-empty {
+    font-size: 13px;
+    color: #9ca3af;
+    text-align: center;
+    padding: 18px 0;
+    background-color: #f8f9fa;
+    border-radius: 12px;
+}
+
+/* 근처 식당 빈칸 영역[cite: 28] */
+.detail-empty-restaurant {
+    min-height: 64px;
+}
+
+/* 4. 하단 작성자와 채팅하기 버튼 */
+.detail-action-area {
+    padding: 16px 20px 8px;
+    display: flex;
+    justify-content: center;
+}
+
+.detail-chat-btn {
+    width: 65%;
+    min-width: 180px;
+    height: 44px;
+    background-color: #8b62e8;
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(139, 98, 232, 0.25);
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.detail-chat-btn:active {
+    background-color: #774fd6;
+    transform: scale(0.98);
+}
+
+.detail-chat-btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+/* 신고하기: 기존 프로필 행의 오른쪽에 작고 차분하게 배치 */
+.detail-report-btn {
+    margin-left: auto;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    border: 1px solid #e9e2fa;
+    border-radius: 8px;
+    background: #faf8ff;
+    color: #8661cf;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.detail-report-btn[hidden] { display: none !important; }
+.detail-report-btn:focus-visible { outline: 2px solid #8b62e8; outline-offset: 2px; }
+.detail-report-btn:active { background: #f0e9ff; }
+.detail-author-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.detail-time { flex-shrink: 0; }
+.detail-author-row { gap: 7px; }
+
+.detail-status-btn.is-active {
+  background: #8960D9;
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(137, 96, 217, 0.35);
+}
+.detail-status-btn:not(.is-active):hover {
+  background: #f3edff;
+}
+/* 내 글 ⋯ 메뉴 / 시트 / 팝업 */
+.dt-overlay { position: absolute; inset: 0; z-index: 250; background: rgba(0,0,0,0.35); }
+.dt-panel { background: #fff; }
+.dt-item {
+  display: block; width: 100%; padding: 16px 20px; border: none; background: none;
+  font-size: 15px; font-family: inherit; color: #292929; text-align: center; cursor: pointer;
+  border-bottom: 1px solid #f0f0f0;
+}
+.dt-item:last-child { border-bottom: none; }
+.dt-item:disabled { opacity: 0.5; cursor: not-allowed; }
+.dt-item.is-current { color: #8960D9; font-weight: 800; }
+
+/* 드롭다운 (⋯ 아래) */
+.dt-menu { background: transparent; }
+.dt-menu .dt-panel {
+  position: absolute; top: 60px; right: 16px; min-width: 170px;
+  border-radius: 14px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+}
+.dt-menu .dt-item { padding: 13px 16px; text-align: left; font-size: 14px; }
+.dt-danger-text { color: #d33 !important; }
+
+/* 아래에서 올라오는 시트 */
+.dt-sheet { display: flex; align-items: flex-end; }
+.dt-sheet .dt-panel {
+  width: 100%; max-height: 85%; overflow-y: auto; padding: 8px 0 14px;
+  border-radius: 20px 20px 0 0; animation: dt-up 0.22s ease-out;
+}
+@keyframes dt-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.dt-sheet .dt-cancel { margin-top: 6px; color: #555; font-weight: 700; }
+
+/* 수정 폼 */
+.dt-form { padding: 18px 20px 14px; }
+.dt-form .dt-item { border-bottom: none; border-radius: 10px; margin-top: 8px; }
+.dt-heading { font-size: 17px; font-weight: 800; margin-bottom: 14px; color: #292929; }
+.dt-field { display: block; margin-bottom: 12px; }
+.dt-field > span { display: block; margin-bottom: 5px; font-size: 12px; font-weight: 700; color: #777; }
+.dt-field input[type="text"], .dt-field input[type="time"], .dt-field select, .dt-field textarea {
+  width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px;
+  font-size: 14px; font-family: inherit; outline: none; background: #fff;
+}
+.dt-field input:focus, .dt-field select:focus, .dt-field textarea:focus { border-color: #8960D9; }
+.dt-field textarea { resize: none; }
+.dt-check { display: block; margin-top: 6px; font-size: 13px; color: #555; }
+.dt-primary { background: #8960D9 !important; color: #fff !important; font-weight: 700; }
+.dt-form .dt-cancel { background: #f3f3f3; color: #555; font-weight: 700; }
+
+/* 가운데 삭제 확인 팝업 */
+.dt-dialog { display: flex; align-items: center; justify-content: center; }
+.dt-dialog .dt-panel { width: calc(100% - 56px); padding: 24px 20px 16px; border-radius: 18px; text-align: center; }
+.dt-message { font-size: 16px; font-weight: 800; color: #292929; }
+.dt-submessage { margin-top: 8px; font-size: 13px; color: #888; line-height: 1.5; }
+.dt-row { display: flex; gap: 8px; margin-top: 20px; }
+.dt-row .dt-item { flex: 1; width: auto; padding: 13px 0; border: none; border-radius: 10px; font-weight: 700; }
+.dt-cancel-inline { background: #f3f3f3; color: #555; }
+.dt-danger { background: #e03a3e; color: #fff; }

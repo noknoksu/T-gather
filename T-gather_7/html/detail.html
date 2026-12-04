@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>T-Gather - 게시글</title>
+
+  <!-- FontAwesome 아이콘 스타일 시트 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- 공통 및 상세 화면 전용 CSS 스타일 시트 -->
+  <link rel="stylesheet" href="../css/common.css">
+  <link rel="stylesheet" href="../css/detail.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+
+  <!-- 전체 모바일 앱 프레임 컨테이너 -->
+  <div class="app-container">
+
+    <!-- 게시글 상세 화면 영역 -->
+    <div class="screen detail-screen" id="detailScreen">
+
+      <!-- 상단 네비게이션 헤더 -->
+      <header class="detail-header">
+        <button type="button" class="detail-icon-btn" id="detailBackBtn" aria-label="뒤로 가기">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+        <h1 class="detail-header-title">게시글</h1>
+        <button type="button" class="detail-icon-btn" aria-label="더보기" onclick="showToast('준비 중인 기능이에요.')">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+        </button>
+      </header>
+
+      <!-- 메인 스크롤 컨텐츠 영역 -->
+      <main class="detail-body">
+
+        <!-- 1. 게시글 본문 영역 -->
+        <section class="detail-post-section">
+          <h2 class="detail-title" id="detailTitle">&nbsp;</h2>
+
+          <!-- 작성자 프로필 행 -->
+          <div class="detail-author-row">
+            <div class="detail-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>
+            </div>
+            <span class="detail-author-meta" id="detailAuthorMeta">&nbsp;</span>
+            <span class="detail-time" id="detailTime">&nbsp;</span>
+            <!-- 신고하기: 기존 작성자 정보/시간 배치를 유지하면서 오른쪽에 추가 -->
+            <button type="button" class="detail-report-btn" id="detailReportBtn" aria-label="작성자 신고하기" title="작성자 신고하기" hidden>
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4m0 1c2.5-2 5 2 8 0s4.5-1 6 0v11c-2-1-3.5-2-6 0s-5.5-2-8 0"/></svg>
+              <span>신고</span>
+            </button>
+          </div>
+
+          <!-- 게시글 본문 내용 -->
+          <div class="detail-content" id="detailContent"></div>
+
+          <!-- 좋아요 버튼 및 카운트 -->
+          <button type="button" class="detail-like-btn" id="detailLikeBtn">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z"/></svg>
+            <span>좋아요 <strong id="detailLikeCount">0</strong></span>
+          </button>
+        </section>
+
+        <div class="detail-divider"></div>
+
+        <!-- 2. 연관된 다른 글 영역 (출발지/도착지 키워드 기반 동적 조회) -->
+        <section class="detail-section">
+          <h3 class="detail-section-title">연관된 다른 글</h3>
+          <div class="detail-related-list" id="relatedPostsList">
+            <!-- detail.js가 동적으로 연관 게시글 카드를 렌더링합니다 -->
+          </div>
+        </section>
+
+        <div class="detail-divider"></div>
+
+        <!-- 3. 근처 식당 영역 (요청하신 대로 제목만 표시하고 내부는 빈칸 유지) -->
+        <section class="detail-section">
+          <h3 class="detail-section-title" id="nearbyRestaurantTitle">#근처 식당</h3>
+          <div class="detail-empty-restaurant" id="nearbyRestaurantBox">
+            <!-- 빈칸 영역 -->
+          </div>
+        </section>
+
+        <!-- 4. 작성자와 채팅하기 버튼 영역 -->
+        <div class="detail-action-area">
+          <button type="button" class="detail-chat-btn" id="detailChatBtn">작성자와 채팅하기</button>
+        </div>
+
+      </main>
+
+    </div>
+
+    <!-- 토스트 알림 메시지 컴포넌트 -->
+    <div class="toast-msg" id="toastMsg">알림 메시지</div>
+
+  </div>
+
+  <!-- 공통 스크립트 로드 -->
+  <script src="../script/common.js"></script>
+  <!-- 상세 페이지 비즈니스 로직 로드 -->
+  <script type="module" src="../script/detail.js"></script>
+
+  <!-- 로그인 필수 접근 제어 -->
+  <script>
+    if (typeof requireLogin === 'function') {
+      requireLogin();
+    }
+  </script>
+</body>
+</html>

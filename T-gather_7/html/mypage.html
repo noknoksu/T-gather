@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>T-Gather - 마이페이지</title>
+
+  <!-- FontAwesome 아이콘 스타일 시트 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- CSS (home.css는 하단 메뉴 및 로고 공통 스타일을 공유합니다) -->
+  <link rel="stylesheet" href="/css/common.css">
+  <link rel="stylesheet" href="/css/home.css">
+  <link rel="stylesheet" href="/css/mypage.css">
+  <!-- 반응형 레이아웃: 기기별 크기·노치·키보드·가로 모드 보정 -->
+  <link rel="stylesheet" href="../css/responsive.css">
+  <!-- 컴백홈(cbhome) 로고 클릭 커서 및 스타일 적용 -->
+  <link rel="stylesheet" href="../css/cbhome.css">
+</head>
+<body>
+
+  <!-- 전체 모바일 앱 프레임 컨테이너 -->
+  <div class="app-container">
+
+    <!-- 마이페이지 화면 영역 -->
+    <div class="screen mypage-screen" id="mypageScreen">
+
+      <!-- 상단 로고 바 -->
+      <div class="mypage-topbar">
+        <div class="topbar-logo">
+          <img src="/image/t_gather_text_logo.png" alt="T-Gather">
+        </div>
+      </div>
+
+      <main class="mypage-body">
+
+        <!-- 프로필 정보 섹션 -->
+        <section class="mypage-section mypage-profile">
+          <div class="profile-row">
+            <div class="profile-avatar" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>
+            </div>
+            <div class="profile-info">
+              <div class="profile-name" id="profileName">&nbsp;</div>
+              <div class="profile-sub" id="profileSub"></div>
+            </div>
+            <button type="button" class="profile-edit-btn" id="profileEditBtn">프로필 수정</button>
+          </div>
+          <span class="profile-badge" id="profileBadge" hidden></span>
+        </section>
+
+        <!-- 내 활동 통계 및 바로가기 섹션 -->
+        <section class="mypage-section">
+          <h2 class="mypage-section-title">내 활동</h2>
+          <button type="button" class="mypage-row" id="rowMyPosts">
+            <span>작성한 글</span>
+            <span class="mypage-row-right"><span class="mypage-count" id="countPosts">0</span><i class="fa-solid fa-angle-right"></i></span>
+          </button>
+          <button type="button" class="mypage-row" id="rowMyRides">
+            <span>동행 · 택시 동승 내역</span>
+            <span class="mypage-row-right"><span class="mypage-count" id="countRides"></span><i class="fa-solid fa-angle-right"></i></span>
+          </button>
+          <button type="button" class="mypage-row" id="rowLiked">
+            <span>좋아요한 글</span>
+            <span class="mypage-row-right"><span class="mypage-count" id="countLiked">0</span><i class="fa-solid fa-angle-right"></i></span>
+          </button>
+        </section>
+
+        <!-- 앱 설정 섹션 -->
+        <section class="mypage-section">
+          <h2 class="mypage-section-title">설정</h2>
+          <button type="button" class="mypage-row" data-soon="계정 및 보안">
+            <span>계정 및 보안</span>
+            <span class="mypage-row-right"><i class="fa-solid fa-angle-right"></i></span>
+          </button>
+          <button type="button" class="mypage-row" data-soon="알림 설정">
+            <span>알림 설정</span>
+            <span class="mypage-row-right"><i class="fa-solid fa-angle-right"></i></span>
+          </button>
+        </section>
+
+        <!-- 고객지원 섹션 -->
+        <section class="mypage-section">
+          <h2 class="mypage-section-title">고객지원</h2>
+          <button type="button" class="mypage-row" data-soon="공지사항">
+            <span>공지사항</span>
+            <span class="mypage-row-right"><i class="fa-solid fa-angle-right"></i></span>
+          </button>
+          <button type="button" class="mypage-row" data-soon="자주 묻는 질문 · 문의하기">
+            <span>자주 묻는 질문 · 문의하기</span>
+            <span class="mypage-row-right"><i class="fa-solid fa-angle-right"></i></span>
+          </button>
+          <button type="button" class="mypage-row" data-soon="약관 및 개인정보 처리방침">
+            <span>약관 및 개인정보 처리방침</span>
+            <span class="mypage-row-right"><i class="fa-solid fa-angle-right"></i></span>
+          </button>
+        </section>
+
+        <!-- 버전 정보, 로그아웃 및 회원탈퇴 섹션 -->
+        <section class="mypage-section mypage-footer">
+          <div class="mypage-version"><span>앱 버전 1.0.0</span><span>최신 버전</span></div>
+          <button type="button" class="mypage-logout-btn" id="logoutBtn">로그아웃</button>
+          <button type="button" class="mypage-withdraw-btn" id="withdrawBtn">회원탈퇴</button>
+        </section>
+
+      </main>
+
+      <!-- 하단 네비게이션 바 (공통 라우팅 메뉴, 마이페이지 탭 활성화 상태) -->
+      <nav class="bottom-nav">
+        <button type="button" class="nav-item" data-href="home.html">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8v10a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z"/></svg>
+          홈
+        </button>
+        <button type="button" class="nav-item" data-href="map.html">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>
+          지도
+        </button>
+        <button type="button" class="nav-item" data-href="chat-list.html">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 01-8.5 8.5 8.7 8.7 0 01-3.7-.8L3 21l1.9-5.4A8.4 8.4 0 1121 11.5z"/></svg>
+          채팅
+        </button>
+        <button type="button" class="nav-item is-active" data-href="mypage.html">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>
+          마이페이지
+        </button>
+      </nav>
+
+    </div>
+
+    <!--
+      회원탈퇴 경고 다이얼로그.
+      브라우저 confirm/prompt가 아닌 앱 프레임 내부의 화면 요소입니다.
+      실제 삭제 처리는 script/withdraw.js의 Supabase RPC가 담당합니다.
+    -->
+    <div class="withdraw-overlay" id="withdrawDialog" hidden>
+      <button type="button" class="withdraw-backdrop" data-withdraw-close
+              aria-label="회원탈퇴 취소"></button>
+      <section class="withdraw-sheet" id="withdrawDialogPanel" role="dialog"
+               aria-modal="true" aria-labelledby="withdrawTitle"
+               aria-describedby="withdrawDescription" aria-busy="false">
+
+        <!-- 일반 확인 단계 -->
+        <button type="button" class="withdraw-close" data-withdraw-close
+                aria-label="닫기"><span aria-hidden="true">×</span></button>
+        <div class="withdraw-warning-icon" aria-hidden="true">
+          <span aria-hidden="true">!</span>
+        </div>
+        <h2 class="withdraw-title" id="withdrawTitle">정말 탈퇴하시겠어요?</h2>
+        <p class="withdraw-description" id="withdrawDescription">
+          회원탈퇴가 완료되면 계정과 작성한 게시글이 삭제되며,
+          <strong>삭제한 정보는 복구할 수 없습니다.</strong>
+        </p>
+        <div class="withdraw-notice">
+          <p class="withdraw-notice-title">탈퇴 전에 꼭 확인해 주세요.</p>
+          <ul>
+            <li>회원정보, 내가 작성한 게시글 및 관련 채팅방이 삭제됩니다.</li>
+            <li>게시글과 채팅에 연결된 활동 내역도 삭제될 수 있습니다.</li>
+            <li>탈퇴 기록(회원번호·탈퇴 일시)만 별도로 보관하며 계정은 복구할 수 없습니다.</li>
+          </ul>
+        </div>
+
+        <form id="withdrawForm" novalidate>
+          <label class="withdraw-label" for="withdrawPassword">본인 확인을 위한 비밀번호</label>
+          <div class="withdraw-password-field">
+            <input type="password" id="withdrawPassword" name="withdrawPassword"
+                   autocomplete="current-password" placeholder="현재 비밀번호를 입력해 주세요"
+                   aria-describedby="withdrawError" required>
+            <button type="button" id="withdrawPasswordToggle"
+                    aria-label="비밀번호 표시 전환" aria-pressed="false">보기</button>
+          </div>
+          <label class="withdraw-check-row">
+            <input type="checkbox" id="withdrawAcknowledge" required>
+            <span>안내사항을 확인했으며, <strong>계정 및 관련 데이터의 영구 삭제에 동의합니다.</strong></span>
+          </label>
+          <p class="withdraw-error" id="withdrawError" role="alert" hidden></p>
+          <button type="submit" class="withdraw-confirm-btn" id="withdrawSubmit" disabled>
+            계정 영구 삭제
+          </button>
+          <button type="button" class="withdraw-cancel-btn" data-withdraw-close>취소하고 돌아가기</button>
+        </form>
+
+        <!-- RPC가 성공한 경우에만 표시되는 완료 안내 -->
+        <div class="withdraw-complete" id="withdrawDone" hidden aria-live="polite">
+          <div class="withdraw-complete-icon" aria-hidden="true">
+            <span aria-hidden="true">✓</span>
+          </div>
+          <h3>회원탈퇴가 완료되었습니다.</h3>
+          <p>이용해 주셔서 감사합니다.</p>
+          <button type="button" class="withdraw-done-btn" id="withdrawDoneButton">
+            로그인 화면으로 이동
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- 토스트 알림 메시지 컴포넌트 -->
+    <div class="toast-msg" id="toastMsg">알림 메시지</div>
+
+  </div>
+
+  <!-- 자바스크립트 로드 (common.js가 가장 먼저 로드되어 세션 및 라우팅 제어) -->
+  <script src="/script/common.js"></script>
+  <script src="../script/api-proxy.js"></script>
+  <!-- 마이페이지 전용 비즈니스 로직 스크립트 (ES Module) -->
+  <script type="module" src="/script/mypage.js"></script>
+  
+  <!-- 로그인 필수 접근 제어 실행 -->
+  <script>
+    requireLogin();
+  </script>
+  <script type="module" src="/script/nav-badge.js"></script>
+  <!-- 컴백홈(cbhome) 로고 클릭 시 홈 복귀 및 상태 초기화 기능 -->
+  <script src="../script/cbhome.js"></script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+/* ==========================================
+   CHAT LIST CSS
+   채팅 목록 화면 + 채팅방의 뒤로가기(←) 버튼
+   (chat.css 뒤에 불러오세요)
+========================================== */
+
+/* ---------- 채팅방: 뒤로가기 버튼 ---------- */
+
+.chat-back-btn {
+    width: 36px;
+    height: 36px;
+    margin-left: -8px;      /* 화살표 선이 왼쪽 24px 여백 선에 맞게 */
+    margin-right: -4px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: #222222;
+    cursor: pointer;
+}
+
+/* ---------- 채팅 목록 ---------- */
+
+.chat-list-screen {
+    padding: 0;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.chat-list-title {
+    flex-shrink: 0;
+    padding: 14px 24px 12px;
+    font-size: 20px;
+    font-weight: 800;
+    color: #111111;
+    border-bottom: 1px solid #f1f1f1;
+}
+
+.chat-list-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.chat-list-item {
+    width: 100%;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #ffffff;
+    border: none;
+    border-bottom: 1px solid #f1f1f1;
+    text-align: left;
+    cursor: pointer;
+}
+
+.chat-list-item:active {
+    background: #f7f7f9;
+}
+
+.chat-list-avatar {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f1f4;
+    border-radius: 50%;
+    font-size: 15px;
+    font-weight: 700;
+    color: #333333;
+}
+
+.chat-list-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.chat-list-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.chat-list-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #111111;
+}
+
+.chat-list-time {
+    flex-shrink: 0;
+    font-size: 12px;
+    color: #9a9a9a;
+}
+
+.chat-list-post {
+    margin-top: 2px;
+    font-size: 12px;
+    color: #9a9a9a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.chat-list-last {
+    margin-top: 3px;
+    font-size: 14px;
+    color: #555555;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 안 읽은 메시지 개수 */
+.chat-list-unread {
+    flex-shrink: 0;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e03b3b;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.chat-list-empty {
+    padding: 60px 24px;
+    text-align: center;
+    font-size: 14px;
+    color: #9a9a9a;
+}

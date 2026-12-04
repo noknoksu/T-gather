@@ -1,0 +1,68 @@
+
+/* ==========================================
+   LOGIN CSS
+========================================== */
+
+.login-screen {
+    justify-content: center;
+    align-items: center;
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 36px;
+}
+
+.login-logo-icon {
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, #7b52ff, #00c6ff);
+    border-radius: 18px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    color: #ffffff;
+    font-size: 28px;
+    margin-bottom: 12px;
+    box-shadow: 0 6px 16px rgba(123, 82, 255, 0.25);
+}
+
+.login-title {
+    font-size: 28px;
+    font-weight: 900;
+    color: #111111;
+    letter-spacing: -0.5px;
+}
+
+.login-form {
+    width: 100%;
+    max-width: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.login-form .input-field {
+    width: 100%;
+}
+
+.btn-login {
+    background-color: #1e293b;
+    color: #ffffff;
+    margin-top: 8px;
+    width: 100%;
+}
+
+.btn-login:hover {
+    background-color: #0f172a;
+}
+
+.btn-signup-link {
+    background-color: #f1f5f9;
+    color: #475569;
+    width: 100%;
+}
+
+.btn-signup-link:hover {
+    background-color: #e2e8f0;
+}
