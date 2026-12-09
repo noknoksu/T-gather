@@ -333,3 +333,118 @@
   color: #292929;
   cursor: pointer;
 }
+/* ==========================================
+   채팅방 게시글 정보 접기 / 펼치기
+========================================== */
+
+/* 접기 / 펼치기 버튼 */
+.chat-screen .chat-header-toggle {
+    margin-left: auto;
+    flex-shrink: 0;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    min-height: 32px;
+    padding: 6px 10px;
+
+    border: 1px solid #e9e2fa;
+    border-radius: 8px;
+
+    background: #faf8ff;
+    color: var(--brand, #8960D9);
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+/* 버튼 마우스 반응 */
+.chat-screen .chat-header-toggle:active {
+    background: #f0e9ff;
+}
+
+/* 키보드 접근성 */
+.chat-screen .chat-header-toggle:focus-visible {
+    outline: 2px solid #8960D9;
+    outline-offset: 2px;
+}
+
+/* 화살표 움직임 */
+.chat-screen .chat-header-toggle svg {
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+/* 접힌 상태에서는 화살표 방향 변경 */
+.chat-screen .chat-user-header.is-collapsed
+.chat-header-toggle svg {
+    transform: rotate(180deg);
+}
+
+/* 접고 펼치는 게시글 영역 */
+.chat-screen .chat-header-extra {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* 숨김 상태에서는 영역을 완전히 제거 */
+.chat-screen .chat-header-extra[hidden] {
+    display: none !important;
+}
+
+/* 접힌 상태에서는 프로필 아래 여백 제거 */
+.chat-screen .chat-user-header.is-collapsed
+.chat-user-info {
+    margin-bottom: 0;
+}
+
+/* 접힌 상태에서 아래쪽 여백 조정 */
+.chat-screen .chat-user-header.is-collapsed {
+    padding-bottom: 12px;
+}
+
+/* 작은 화면 대응 */
+@media (max-width: 360px) {
+    .chat-screen .chat-header-toggle {
+        gap: 3px;
+        padding: 5px 7px;
+        font-size: 11px;
+    }
+}
+/* ==========================================
+   접힌 상태에서 상대방 이름 한 줄 유지
+========================================== */
+
+/* 상대방 이름 줄바꿈 방지 */
+.chat-user-header.is-collapsed .chat-user-name {
+    white-space: nowrap;
+    word-break: keep-all;
+}
+
+/* 좁은 화면에서 프로필 영역 간격 조정 */
+@media (max-width: 400px) {
+
+    .chat-user-header.is-collapsed .chat-user-info {
+        gap: 6px;
+    }
+
+    .chat-user-header.is-collapsed .chat-report-btn {
+        padding: 5px 6px;
+    }
+
+    .chat-user-header.is-collapsed .chat-header-toggle {
+        padding: 5px 7px;
+    }
+
+    .chat-user-header.is-collapsed .chat-user-details {
+        min-width: max-content;
+        flex-shrink: 0;
+    }
+}

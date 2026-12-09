@@ -1,7 +1,0 @@
-/* 상단 로고 클릭 가능 표시 */
-.home-logo,
-.header-logo,
-.logo {
-  cursor: pointer;
-  user-select: none;
-}

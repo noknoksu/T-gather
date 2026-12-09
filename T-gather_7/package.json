@@ -1,8 +1,0 @@
-{
-  "name": "t-gather",
-  "version": "1.0.0",
-  "description": "T-Gather membership application",
-  "dependencies": {
-    "bcryptjs": "^3.0.3"
-  }
-}
